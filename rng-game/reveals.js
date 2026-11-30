@@ -735,7 +735,7 @@
       fill(ctx, w, h, field);
 
       /* ----- opening "paper" with engraved serif text ----- */
-      var introEnd = 0.3;
+      var introEnd = 0.4;
       if (p < introEnd + 0.04) {
         /* The paper stays fully bright while the words are on screen, then caves in fast over the last moment. */
         var washA = clamp01((introEnd - p) / 0.06);
@@ -749,15 +749,18 @@
         specks.forEach(function (sp2) { ctx.beginPath(); ctx.arc(sp2.x * w, ((sp2.y + t * 0.015) % 1) * h, sp2.r, 0, TAU); ctx.fill(); });
         ctx.restore();
         ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#17120e";
-        var l1 = clamp01((p - 0.03) / 0.07) * clamp01((0.18 - p) / 0.04);
-        var l2 = clamp01((p - 0.19) / 0.07);
+        /* Three serif "cards": disbelief, then two ominous lines, each fading in over the paper in turn. */
+        var l1 = clamp01((p - 0.03) / 0.05) * clamp01((0.15 - p) / 0.03);
+        var l2 = clamp01((p - 0.16) / 0.05) * clamp01((0.27 - p) / 0.03);
+        var l3 = clamp01((p - 0.28) / 0.05);
         if (l1 > 0.02) { ctx.globalAlpha = l1 * washA; fitFont(ctx, "Are you serious?", "italic 700", "Georgia, 'Times New Roman', serif", Math.round(h * 0.075), w * 0.8); ctx.fillText("Are you serious?", cx, cy); }
-        if (l2 > 0.02) { ctx.globalAlpha = l2 * washA; var fs = fitFont(ctx, "Nobody was ever supposed", "italic 600", "Georgia, 'Times New Roman', serif", Math.round(h * 0.052), w * 0.88); ctx.fillText("Nobody was ever supposed", cx, cy - fs * 0.62); ctx.fillText("to find this.", cx, cy + fs * 0.62); }
+        if (l2 > 0.02) { ctx.globalAlpha = l2 * washA; var fs2 = fitFont(ctx, "You weren't supposed", "italic 600", "Georgia, 'Times New Roman', serif", Math.round(h * 0.06), w * 0.86); ctx.fillText("You weren't supposed", cx, cy - fs2 * 0.62); ctx.fillText("to get that.", cx, cy + fs2 * 0.62); }
+        if (l3 > 0.02) { ctx.globalAlpha = l3 * washA; var fs = fitFont(ctx, "Nobody was ever supposed", "italic 600", "Georgia, 'Times New Roman', serif", Math.round(h * 0.052), w * 0.88); ctx.fillText("Nobody was ever supposed", cx, cy - fs * 0.62); ctx.fillText("to find this.", cx, cy + fs * 0.62); }
         ctx.restore(); ctx.globalAlpha = 1;
       }
 
       /* ----- the sigil draws in and fills the screen ----- */
-      var cp = clamp01((p - 0.26) / 0.72);
+      var cp = clamp01((p - 0.34) / 0.66);
       if (cp <= 0) { fadeIn(ctx, t, w, h, 0.4); return; }
       ctx.save(); ctx.translate(cx, cy);
       var zoom = 0.78 + ease(cp) * 0.4; ctx.scale(zoom, zoom);
