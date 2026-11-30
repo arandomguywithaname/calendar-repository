@@ -691,15 +691,25 @@
     };
   } };
 
-  /* "Summoning circle" — the Sol's-RNG-style reveal reserved for the rarest auras: an ornate rotating magic
-     sigil (concentric runic rings, a Star-of-David hexagram with glowing nodes, a nested inverse hexagram)
-     that draws itself in, then a blinding core flare bursts and the name lands. Everything is tinted by the
-     aura's own colours, so each one summons in its own palette. */
-  SCENES.summon = { titleAt: 0.66, oddsAt: 0.82, textY: 0.5, make: function (env) {
-    var rim = [], mid = [], motes = [];
-    for (var i = 0; i < 30; i++) rim.push(makeGlyph(env.rng));
-    for (var j = 0; j < 18; j++) mid.push(makeGlyph(env.rng));
-    for (var m = 0; m < 90; m++) motes.push({ a: env.rng() * TAU, o: env.rng(), s: 1 + env.rng() * 2.4, sp: 0.15 + env.rng() * 0.3 });
+  /* "Summoning circle" — the Sol's-RNG-style reveal reserved for the rarest auras. It opens on a pale "paper"
+     with engraved serif text ("Are you serious?" / "Nobody was ever supposed to find this."), then the paper
+     caves in and a huge, dense, screen-filling magic sigil draws itself: many concentric rings, tick gauges,
+     two rings of rotating runes, radial spokes, a hexagon + Star-of-David with glowing nodes and nested
+     triangles, rising embers and a blinding core burst as the name lands. Tinted by the aura's own colours. */
+  SCENES.summon = { titleAt: 0.68, oddsAt: 0.83, textY: 0.5, make: function (env) {
+    var rim = [], mid = [], motes = [], specks = [];
+    for (var i = 0; i < 40; i++) rim.push(makeGlyph(env.rng));
+    for (var j = 0; j < 24; j++) mid.push(makeGlyph(env.rng));
+    for (var m = 0; m < 120; m++) motes.push({ a: env.rng() * TAU, o: env.rng(), s: 1 + env.rng() * 2.6, sp: 0.12 + env.rng() * 0.28 });
+    for (var s = 0; s < 44; s++) specks.push({ x: env.rng(), y: env.rng(), r: 1 + env.rng() * 2 });
+    function poly(ctx, R, sides, rot, prog, close) {
+      var pts = [];
+      for (var v = 0; v < sides; v++) { var a = -Math.PI / 2 + rot + v * TAU / sides; pts.push([Math.cos(a) * R, Math.sin(a) * R]); }
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (var e = 0; e < sides; e++) { var f = clamp01(prog * sides - e); if (f <= 0) break; var P = pts[e], Q = pts[(e + 1) % sides]; ctx.lineTo(lerp(P[0], Q[0], f), lerp(P[1], Q[1], f)); }
+      if (prog * sides >= sides && close) ctx.closePath();
+      ctx.stroke();
+    }
     function hexagram(ctx, R, rot, prog) {
       for (var tri = 0; tri < 2; tri++) {
         var pts = [];
@@ -709,62 +719,98 @@
         ctx.stroke();
       }
     }
-    function nodes(ctx, R, rot, rad, col) {
+    function nodes(ctx, R, rot, sides, rad, col) {
       if (rad <= 0) return;
-      for (var v = 0; v < 6; v++) { var a = -Math.PI / 2 + v * TAU / 6 + rot; ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R, rad, 0, TAU); ctx.fillStyle = col; ctx.fill(); }
+      for (var v = 0; v < sides; v++) { var a = -Math.PI / 2 + rot + v * TAU / sides; ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R, rad, 0, TAU); ctx.fillStyle = col; ctx.fill(); }
+    }
+    function ticks(ctx, R, n, len, rot, prog) {
+      var sh = clamp01(prog) * n;
+      for (var k = 0; k < n; k++) { if (k >= sh) break; var a = rot + k * TAU / n; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R); ctx.lineTo(Math.cos(a) * (R - len), Math.sin(a) * (R - len)); ctx.stroke(); }
     }
     return function (ctx, t, w, h) {
-      var p = t / env.dur, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.4, gs = R * 0.11;
-      fill(ctx, w, h, "#04030a");
-      var bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.7);
-      bg.addColorStop(0, withAlpha(env.c1, 0.5 * clamp01(p * 2))); bg.addColorStop(0.5, withAlpha(env.c2, 0.28 * clamp01(p * 2))); bg.addColorStop(1, "rgba(0,0,0,0)");
-      fill(ctx, w, h, bg);
+      var p = t / env.dur, cx = w / 2, cy = h / 2, R = Math.max(w, h) * 0.46, gs = R * 0.082;
+      fill(ctx, w, h, "#060308");
+      var field = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
+      field.addColorStop(0, withAlpha(env.c1, 0.34)); field.addColorStop(0.55, withAlpha(env.c2, 0.18)); field.addColorStop(1, "#040208");
+      fill(ctx, w, h, field);
+
+      /* ----- opening "paper" with engraved serif text ----- */
+      var introEnd = 0.3;
+      if (p < introEnd + 0.04) {
+        /* The paper stays fully bright while the words are on screen, then caves in fast over the last moment. */
+        var washA = clamp01((introEnd - p) / 0.06);
+        var pale = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.9);
+        pale.addColorStop(0, withAlpha("#f2ece9", 0.99 * washA)); pale.addColorStop(1, withAlpha("#d6cecb", 0.97 * washA));
+        fill(ctx, w, h, pale);
+        ctx.save(); ctx.strokeStyle = withAlpha("#1a1410", 0.06 * washA); ctx.lineWidth = 2;
+        for (var rr = 1; rr <= 6; rr++) { ctx.beginPath(); ctx.arc(cx, cy, rr * R * 0.12 * (1 + p * 0.5), 0, TAU); ctx.stroke(); }
+        ctx.restore();
+        ctx.save(); ctx.fillStyle = withAlpha("#1a1410", 0.4 * washA);
+        specks.forEach(function (sp2) { ctx.beginPath(); ctx.arc(sp2.x * w, ((sp2.y + t * 0.015) % 1) * h, sp2.r, 0, TAU); ctx.fill(); });
+        ctx.restore();
+        ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#17120e";
+        var l1 = clamp01((p - 0.03) / 0.07) * clamp01((0.18 - p) / 0.04);
+        var l2 = clamp01((p - 0.19) / 0.07);
+        if (l1 > 0.02) { ctx.globalAlpha = l1 * washA; fitFont(ctx, "Are you serious?", "italic 700", "Georgia, 'Times New Roman', serif", Math.round(h * 0.075), w * 0.8); ctx.fillText("Are you serious?", cx, cy); }
+        if (l2 > 0.02) { ctx.globalAlpha = l2 * washA; var fs = fitFont(ctx, "Nobody was ever supposed", "italic 600", "Georgia, 'Times New Roman', serif", Math.round(h * 0.052), w * 0.88); ctx.fillText("Nobody was ever supposed", cx, cy - fs * 0.62); ctx.fillText("to find this.", cx, cy + fs * 0.62); }
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+
+      /* ----- the sigil draws in and fills the screen ----- */
+      var cp = clamp01((p - 0.26) / 0.72);
+      if (cp <= 0) { fadeIn(ctx, t, w, h, 0.4); return; }
       ctx.save(); ctx.translate(cx, cy);
-      var zoom = 1 + ease(clamp01(p)) * 0.14; ctx.scale(zoom, zoom);
-      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.globalCompositeOperation = "lighter";
-      glow(ctx, env.c1, 18); ctx.strokeStyle = env.c1;
-      [[1.0, 3, 0.0], [0.86, 2, 0.06], [0.62, 2, 0.12], [0.5, 1.5, 0.18]].forEach(function (rg) {
-        var q = clamp01((p - rg[2]) / 0.2); if (q <= 0) return;
+      var zoom = 0.78 + ease(cp) * 0.4; ctx.scale(zoom, zoom);
+      ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      glow(ctx, env.c1, 16); ctx.strokeStyle = env.c1;
+      [[1.05, 3, 0.0], [0.98, 1.5, 0.03], [0.9, 2.5, 0.06], [0.73, 2, 0.12], [0.67, 1.5, 0.15], [0.5, 2, 0.2], [0.3, 1.5, 0.26]].forEach(function (rg) {
+        var q = clamp01((cp - rg[2]) / 0.2); if (q <= 0) return;
         ctx.lineWidth = rg[1]; ctx.beginPath(); ctx.arc(0, 0, R * rg[0], -Math.PI / 2, -Math.PI / 2 + q * TAU); ctx.stroke();
       });
-      var showR = clamp01((p - 0.16) / 0.26) * rim.length;
-      ctx.lineWidth = 2.6; ctx.save(); ctx.rotate(t * 0.14);
-      rim.forEach(function (gl, n) { if (n >= showR) return; ctx.save(); ctx.rotate(n / rim.length * TAU); ctx.translate(0, -R * 0.93); ctx.strokeStyle = n + 1 > showR ? "#fff" : env.c1; drawGlyph(ctx, gl, gs); ctx.restore(); });
+      ctx.lineWidth = 2; ctx.strokeStyle = withAlpha(env.c1, 0.8);
+      ctx.save(); ctx.rotate(t * 0.05); ticks(ctx, R * 0.9, 64, R * 0.03, 0, clamp01((cp - 0.1) / 0.2)); ctx.restore();
+      ctx.save(); ctx.rotate(-t * 0.08); ticks(ctx, R * 0.67, 44, R * 0.024, 0, clamp01((cp - 0.16) / 0.2)); ctx.restore();
+      var showR = clamp01((cp - 0.06) / 0.26) * rim.length;
+      ctx.lineWidth = 2.6; ctx.save(); ctx.rotate(t * 0.12);
+      rim.forEach(function (gl, n) { if (n >= showR) return; ctx.save(); ctx.rotate(n / rim.length * TAU); ctx.translate(0, -R * 0.985); ctx.strokeStyle = n + 1 > showR ? "#fff" : env.c1; drawGlyph(ctx, gl, gs); ctx.restore(); });
       ctx.restore();
-      var showM = clamp01((p - 0.26) / 0.22) * mid.length;
-      ctx.lineWidth = 2; ctx.save(); ctx.rotate(-t * 0.22);
-      mid.forEach(function (gl, n) { if (n >= showM) return; ctx.save(); ctx.rotate(n / mid.length * TAU); ctx.translate(0, -R * 0.74); ctx.strokeStyle = env.colors[n % env.colors.length]; drawGlyph(ctx, gl, gs * 0.75); ctx.restore(); });
+      var showM = clamp01((cp - 0.18) / 0.22) * mid.length;
+      ctx.lineWidth = 2; ctx.save(); ctx.rotate(-t * 0.18);
+      mid.forEach(function (gl, n) { if (n >= showM) return; ctx.save(); ctx.rotate(n / mid.length * TAU); ctx.translate(0, -R * 0.6); ctx.strokeStyle = env.colors[n % env.colors.length]; drawGlyph(ctx, gl, gs * 0.8); ctx.restore(); });
       ctx.restore();
-      var hp = clamp01((p - 0.34) / 0.22);
-      ctx.lineWidth = 3; ctx.strokeStyle = withAlpha(env.c1, 0.95); glow(ctx, env.c1, 22);
-      hexagram(ctx, R * 0.6, t * 0.08, hp);
-      nodes(ctx, R * 0.6, t * 0.08, R * 0.03 * clamp01((p - 0.42) / 0.1), "#fff");
-      var hp2 = clamp01((p - 0.44) / 0.2);
-      ctx.lineWidth = 2; ctx.strokeStyle = withAlpha(env.c2, 0.9);
-      hexagram(ctx, R * 0.34, -t * 0.14 + Math.PI / 6, hp2);
-      noglow(ctx);
+      var spk = clamp01((cp - 0.24) / 0.2);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = withAlpha(env.c1, 0.5); ctx.save(); ctx.rotate(t * 0.03);
+      for (var k = 0; k < 12; k++) { if (k / 12 > spk) break; var sa = k * TAU / 12; ctx.beginPath(); ctx.moveTo(Math.cos(sa) * R * 0.3, Math.sin(sa) * R * 0.3); ctx.lineTo(Math.cos(sa) * R * 0.9, Math.sin(sa) * R * 0.9); ctx.stroke(); }
       ctx.restore();
+      var hp = clamp01((cp - 0.3) / 0.2);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = withAlpha(env.c2, 0.85); glow(ctx, env.c2, 16); poly(ctx, R * 0.68, 6, t * 0.06, hp, true);
+      ctx.lineWidth = 3; ctx.strokeStyle = withAlpha(env.c1, 0.95); glow(ctx, env.c1, 22); hexagram(ctx, R * 0.68, t * 0.06, hp);
+      nodes(ctx, R * 0.68, t * 0.06, 6, R * 0.028 * clamp01((cp - 0.4) / 0.1), "#fff");
+      var hp2 = clamp01((cp - 0.42) / 0.18); ctx.lineWidth = 2; ctx.strokeStyle = withAlpha(env.c1, 0.9); hexagram(ctx, R * 0.4, -t * 0.1 + Math.PI / 6, hp2);
+      var hp3 = clamp01((cp - 0.5) / 0.16); ctx.lineWidth = 1.5; ctx.strokeStyle = withAlpha(env.c2, 0.85); poly(ctx, R * 0.22, 3, t * 0.12, hp3, true); poly(ctx, R * 0.22, 3, t * 0.12 + Math.PI, hp3, true);
+      noglow(ctx); ctx.restore();
+
       ctx.save(); ctx.globalCompositeOperation = "lighter";
       motes.forEach(function (mo) {
-        var lp = (t * mo.sp + mo.o) % 1; ctx.globalAlpha = Math.sin(lp * Math.PI) * clamp01(p * 3) * 0.9;
+        var lp = (t * mo.sp + mo.o) % 1; ctx.globalAlpha = Math.sin(lp * Math.PI) * clamp01(cp * 3) * 0.9;
         ctx.fillStyle = env.colors[Math.floor(mo.o * env.colors.length) % env.colors.length];
-        var rr = R * (0.3 + 0.7 * mo.o);
-        ctx.beginPath(); ctx.arc(cx + Math.cos(mo.a + t * 0.2) * rr, cy + Math.sin(mo.a + t * 0.2) * rr - lp * h * 0.2, mo.s, 0, TAU); ctx.fill();
+        var rad = R * (0.25 + 0.75 * mo.o);
+        ctx.beginPath(); ctx.arc(cx + Math.cos(mo.a + t * 0.18) * rad, cy + Math.sin(mo.a + t * 0.18) * rad - lp * h * 0.18, mo.s, 0, TAU); ctx.fill();
       });
       ctx.restore(); ctx.globalAlpha = 1;
-      var core = clamp01((p - 0.3) / 0.3);
+      var core = clamp01((cp - 0.2) / 0.3);
       if (core > 0) {
-        var pulse = 0.5 + 0.5 * Math.sin(t * 6), cr = R * (0.1 + 0.18 * core + 0.03 * pulse);
-        var cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr * 2.4);
-        cg.addColorStop(0, withAlpha("#ffffff", 0.95 * core)); cg.addColorStop(0.3, withAlpha(env.c1, 0.8 * core)); cg.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, cr * 2.4, 0, TAU); ctx.fill(); ctx.restore();
+        var pulse = 0.5 + 0.5 * Math.sin(t * 6), crr = R * (0.08 + 0.17 * core + 0.03 * pulse);
+        var cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, crr * 2.6);
+        cg.addColorStop(0, withAlpha("#ffffff", 0.95 * core)); cg.addColorStop(0.3, withAlpha(env.c1, 0.85 * core)); cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, crr * 2.6, 0, TAU); ctx.fill(); ctx.restore();
       }
-      if (p > 0.6 && p < 0.8) {
-        var bl = clamp01((p - 0.6) / 0.06) * clamp01((0.8 - p) / 0.08);
+      if (p > 0.62 && p < 0.84) {
+        var bl = clamp01((p - 0.62) / 0.05) * clamp01((0.84 - p) / 0.08);
         ctx.save(); ctx.translate(cx, cy); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = withAlpha("#ffffff", 0.7 * bl); ctx.lineWidth = 2; glow(ctx, env.c1, 30);
-        for (var ry = 0; ry < 12; ry++) { var a2 = ry / 12 * TAU + t * 0.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a2) * R * 1.9, Math.sin(a2) * R * 1.9); ctx.stroke(); }
+        for (var ry = 0; ry < 16; ry++) { var a2 = ry / 16 * TAU + t * 0.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a2) * R * 2, Math.sin(a2) * R * 2); ctx.stroke(); }
         ctx.restore();
-        flash(ctx, w, h, bl * 0.5, env.c1);
+        flash(ctx, w, h, bl * 0.55, env.c1);
       }
       ctx.globalCompositeOperation = "source-over";
       fadeIn(ctx, t, w, h, 0.4);
