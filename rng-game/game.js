@@ -825,6 +825,8 @@
     shiny: function () { var s = this; [1568, 2093, 2637, 3136, 2637, 3520].forEach(function (f, i) { s.tone(f, i * 0.07, 0.35, "sine", 0.045); }); },
     tick: function (freq) { this.tone(freq, 0, 0.05, "square", 0.02); },
     boom: function (level) { this.tone(60, 0, 0.6, "sawtooth", 0.06 + level * 0.02); this.tone(90, 0.02, 0.4, "square", 0.04); },
+    /* The cinematic hit when an aura's name lands: a deep sub-boom plus a bright transient, louder for rarer auras. */
+    impact: function (level) { this.tone(68, 0, 0.55, "sawtooth", 0.06 + level * 0.04); this.tone(104, 0.01, 0.3, "square", 0.05); this.tone(1500, 0, 0.09, "triangle", 0.025 + level * 0.03); },
     rare: function (level) {
       var self = this;
       [523, 659, 784, 1047, 1319, 1568].slice(0, 2 + level).forEach(function (f, i) { self.tone(f, i * 0.09, 0.6, "triangle", 0.07); });
@@ -6194,8 +6196,23 @@
 
   var CS = {
     el: $("#cutscene"), canvas: $("#cs-canvas"), overlay: $("#cs-overlay"), text: $("#cs-text"), pre: $("#cs-pre"), title: $("#cs-title"), odds: $("#cs-odds"), hint: $("#cs-hint"),
+    flash: $("#cs-flash"), shock: $("#cs-shock"),
     running: false, resolve: null, raf: 0, start: 0, draw: null, timers: [], endAt: 6, t: 0, cancelTitle: null
   };
+
+  /* The cinematic "impact" when the aura's name lands: a screen flash, an expanding shockwave ring and a
+     screen shake, all scaled by `level` (0 = gentle for Epic, 1 = violent for Chosen / Cosmic / Fury). */
+  function csImpact(level) {
+    level = Math.max(0, Math.min(1, level));
+    if (S.settings.skipAnims) return;
+    var shakePx = Math.round(7 + level * 20);
+    CS.el.style.setProperty("--shake", shakePx + "px");
+    [CS.flash, CS.shock].forEach(function (el) { if (!el) return; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); });
+    CS.el.classList.remove("cs-shaking"); void CS.el.offsetWidth; CS.el.classList.add("cs-shaking");
+    if (CS.title) { CS.title.classList.remove("impact"); void CS.title.offsetWidth; CS.title.classList.add("impact"); }
+    Sound.impact(level);
+    csTimer(600, function () { CS.el.classList.remove("cs-shaking"); });
+  }
   var CUTSCENE_FADE = 0.7;
 
   function csTimer(ms, fn) { CS.timers.push(setTimeout(fn, ms)); }
@@ -6266,6 +6283,9 @@
       CS.el.style.setProperty("--c1", aura.c1);
       CS.el.style.setProperty("--c2", aura.c2);
       CS.overlay.className = "cs-overlay";
+      CS.el.classList.remove("cs-shaking");
+      if (CS.flash) CS.flash.classList.remove("go");
+      if (CS.shock) CS.shock.classList.remove("go");
       CS.text.style.setProperty("--ty", "0.5");
       CS.pre.className = "cs-pre"; CS.title.className = "cs-title"; CS.odds.className = "cs-odds"; CS.hint.className = "cs-hint";
       CS.pre.textContent = (preview ? "Preview · " : "") + (sh ? "✨ Shiny " : "") + tierName(aura) + (preview ? "" : " aura");
@@ -6316,6 +6336,10 @@
         CS.draw = function (ctx, t, w, h) { ctx.save(); under(ctx, t, w, h); ctx.restore(); ctx.save(); shinyLayer(ctx, t, w, h); ctx.restore(); };
         csTimer(Math.max(0, tl.titleAt * 1000 - 200), function () { Sound.shiny(); });
       }
+      /* The impact hits the moment the name lands: max for Cosmic/Fury, scaled by tier for everything else. */
+      var impactLevel = kind !== "generic" ? 1 : Math.max(0, Math.min(1, (tierIndex(aura) - 2) / 8));
+      if (sh) impactLevel = Math.min(1, impactLevel + 0.2);
+      csTimer(tl.titleAt * 1000, function () { csImpact(impactLevel); });
       csTimer(tl.skipAt * 1000, function () { CS.hint.classList.add("show"); if (tl.wait) CS.hint.classList.add("wait"); });
       csTimer((CS.endAt - CUTSCENE_FADE) * 1000, function () { CS.el.style.opacity = "0"; });
 
@@ -6345,6 +6369,9 @@
     CS.timers = [];
     if (CS.cancelTitle) { CS.cancelTitle(); CS.cancelTitle = null; }
     window.removeEventListener("resize", CS.onResize);
+    CS.el.classList.remove("cs-shaking");
+    if (CS.flash) CS.flash.classList.remove("go");
+    if (CS.shock) CS.shock.classList.remove("go");
     CS.el.classList.add("hidden");
     CS.el.style.opacity = "";
     CS.running = false;
@@ -7688,10 +7715,11 @@
     st.textContent = status;
     st.className = "chat-status" + (bad ? " err" : status.indexOf("🟢") === 0 ? " ok" : "");
     $("#chat-site").textContent = location.host || "this device";
-    var canSend = !!currentUser && !Chat.muted && !offlineAcct;
-    input.disabled = !canSend;
-    $("#chat-send").disabled = !canSend || Chat.sending;
-    input.placeholder = !currentUser ? "Log in to chat" : Chat.muted ? "You're muted (Error 108)" : offlineAcct ? "Your account isn't online yet" : "Say something…";
+    /* The box is ALWAYS typable so you can read the hints and use secret codes; whether a real message can be
+       sent is checked in chatSend, which explains what to do if you're not logged in / online yet. */
+    input.disabled = false;
+    $("#chat-send").disabled = Chat.sending;
+    input.placeholder = !currentUser ? "Log in (top right) to chat…" : Chat.muted ? "You're muted (Error 108)" : offlineAcct ? "Going online… try in a moment" : "Say something…";
 
     if (chatOpen()) Chat.unread = 0;
     var badge = $("#chat-badge");
@@ -7747,8 +7775,10 @@
       toast(S.alwaysCommon ? "🤫 Secret code! Every roll is a Common now. Type commondisable to stop." : "✨ Common mode off — rolls are back to normal.", "gold", 5000);
       return;
     }
-    if (!id) { renderChat(); return; }
+    if (!id) { toast("Log in first (Login, top right) to chat. You can still read along.", "bad", 4000); renderChat(); return; }
     if (Chat.muted) { errorToast(ERR.CHAT_MUTED, "An admin muted you, so you can't chat " + Chat.muted.text + "."); return; }
+    var meta0 = accountMeta(currentUser);
+    if (!meta0 || !meta0.cloud) { toast("Your account is still going online — give it a few seconds, then try again.", "bad", 4000); renderChat(); return; }
     var eq = equippedAura();
     var pm = { no: ++Chat.pendingNo, text: text, aura: eq ? eq.id : null, shiny: equippedShiny() };
     pm.node = chatPendingNode(pm);

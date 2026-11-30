@@ -1045,3 +1045,38 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
 .mile-body .d { font-size: .8rem; color: var(--muted); }
 .mile-bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 6px; }
 .mile-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); }
+
+/* ===================== Cutscene impact FX — makes rare reveals hit way harder ===================== */
+/* A bright screen flash the moment the aura's name slams in. Colour comes from the aura (--c1/--c2). */
+.cs-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 46%, #fff 0%, var(--c1, #fff) 22%, var(--c2, #7c3aed) 45%, transparent 72%); }
+.cs-flash.go { animation: csFlash .5s ease-out; }
+@keyframes csFlash { 0% { opacity: 0; } 8% { opacity: .95; } 100% { opacity: 0; } }
+
+/* An expanding shockwave ring punched out from the centre on impact. */
+.cs-shock { position: absolute; left: 50%; top: 46%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+  pointer-events: none; opacity: 0; border: 4px solid var(--c1, #fff); box-shadow: 0 0 40px var(--c1, #fff), inset 0 0 30px var(--c2, #7c3aed); }
+.cs-shock.go { animation: csShock .7s cubic-bezier(.12,.7,.25,1); }
+@keyframes csShock {
+  0% { opacity: .9; transform: scale(.2); border-width: 10px; }
+  70% { opacity: .5; }
+  100% { opacity: 0; transform: scale(26); border-width: 1px; }
+}
+
+/* Screen shake on the whole cutscene; --shake sets how violent (bigger tiers shake harder). */
+.cutscene.cs-shaking { animation: csShake .55s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes csShake {
+  0% { transform: translate(0,0) rotate(0); }
+  10% { transform: translate(calc(var(--shake,10px) * -1), calc(var(--shake,10px) * .4)) rotate(-.6deg); }
+  22% { transform: translate(var(--shake,10px), calc(var(--shake,10px) * -.5)) rotate(.6deg); }
+  34% { transform: translate(calc(var(--shake,10px) * -.7), var(--shake,10px)) rotate(-.4deg); }
+  46% { transform: translate(calc(var(--shake,10px) * .7), calc(var(--shake,10px) * -.7)) rotate(.4deg); }
+  58% { transform: translate(calc(var(--shake,10px) * -.5), calc(var(--shake,10px) * .4)) rotate(-.25deg); }
+  72% { transform: translate(calc(var(--shake,10px) * .4), calc(var(--shake,10px) * .3)) rotate(.2deg); }
+  86% { transform: translate(calc(var(--shake,10px) * -.2), calc(var(--shake,10px) * -.2)) rotate(0); }
+  100% { transform: translate(0,0) rotate(0); }
+}
+/* An extra kick on the name itself as it lands. */
+.cs-title.impact { animation: csTitleKick .45s cubic-bezier(.1,1.7,.3,1); }
+@keyframes csTitleKick { 0% { transform: scale(1.3); } 55% { transform: scale(.94); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cutscene.cs-shaking { animation: none; } .cs-title.impact { animation: none; } }
