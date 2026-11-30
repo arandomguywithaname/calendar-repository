@@ -691,6 +691,86 @@
     };
   } };
 
+  /* "Summoning circle" — the Sol's-RNG-style reveal reserved for the rarest auras: an ornate rotating magic
+     sigil (concentric runic rings, a Star-of-David hexagram with glowing nodes, a nested inverse hexagram)
+     that draws itself in, then a blinding core flare bursts and the name lands. Everything is tinted by the
+     aura's own colours, so each one summons in its own palette. */
+  SCENES.summon = { titleAt: 0.66, oddsAt: 0.82, textY: 0.5, make: function (env) {
+    var rim = [], mid = [], motes = [];
+    for (var i = 0; i < 30; i++) rim.push(makeGlyph(env.rng));
+    for (var j = 0; j < 18; j++) mid.push(makeGlyph(env.rng));
+    for (var m = 0; m < 90; m++) motes.push({ a: env.rng() * TAU, o: env.rng(), s: 1 + env.rng() * 2.4, sp: 0.15 + env.rng() * 0.3 });
+    function hexagram(ctx, R, rot, prog) {
+      for (var tri = 0; tri < 2; tri++) {
+        var pts = [];
+        for (var v = 0; v < 3; v++) { var a = -Math.PI / 2 + tri * Math.PI + v * TAU / 3 + rot; pts.push([Math.cos(a) * R, Math.sin(a) * R]); }
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        for (var e = 0; e < 3; e++) { var f = clamp01(prog * 3 - e); if (f <= 0) break; var P = pts[e], Q = pts[(e + 1) % 3]; ctx.lineTo(lerp(P[0], Q[0], f), lerp(P[1], Q[1], f)); }
+        ctx.stroke();
+      }
+    }
+    function nodes(ctx, R, rot, rad, col) {
+      if (rad <= 0) return;
+      for (var v = 0; v < 6; v++) { var a = -Math.PI / 2 + v * TAU / 6 + rot; ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R, rad, 0, TAU); ctx.fillStyle = col; ctx.fill(); }
+    }
+    return function (ctx, t, w, h) {
+      var p = t / env.dur, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.4, gs = R * 0.11;
+      fill(ctx, w, h, "#04030a");
+      var bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.7);
+      bg.addColorStop(0, withAlpha(env.c1, 0.5 * clamp01(p * 2))); bg.addColorStop(0.5, withAlpha(env.c2, 0.28 * clamp01(p * 2))); bg.addColorStop(1, "rgba(0,0,0,0)");
+      fill(ctx, w, h, bg);
+      ctx.save(); ctx.translate(cx, cy);
+      var zoom = 1 + ease(clamp01(p)) * 0.14; ctx.scale(zoom, zoom);
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.globalCompositeOperation = "lighter";
+      glow(ctx, env.c1, 18); ctx.strokeStyle = env.c1;
+      [[1.0, 3, 0.0], [0.86, 2, 0.06], [0.62, 2, 0.12], [0.5, 1.5, 0.18]].forEach(function (rg) {
+        var q = clamp01((p - rg[2]) / 0.2); if (q <= 0) return;
+        ctx.lineWidth = rg[1]; ctx.beginPath(); ctx.arc(0, 0, R * rg[0], -Math.PI / 2, -Math.PI / 2 + q * TAU); ctx.stroke();
+      });
+      var showR = clamp01((p - 0.16) / 0.26) * rim.length;
+      ctx.lineWidth = 2.6; ctx.save(); ctx.rotate(t * 0.14);
+      rim.forEach(function (gl, n) { if (n >= showR) return; ctx.save(); ctx.rotate(n / rim.length * TAU); ctx.translate(0, -R * 0.93); ctx.strokeStyle = n + 1 > showR ? "#fff" : env.c1; drawGlyph(ctx, gl, gs); ctx.restore(); });
+      ctx.restore();
+      var showM = clamp01((p - 0.26) / 0.22) * mid.length;
+      ctx.lineWidth = 2; ctx.save(); ctx.rotate(-t * 0.22);
+      mid.forEach(function (gl, n) { if (n >= showM) return; ctx.save(); ctx.rotate(n / mid.length * TAU); ctx.translate(0, -R * 0.74); ctx.strokeStyle = env.colors[n % env.colors.length]; drawGlyph(ctx, gl, gs * 0.75); ctx.restore(); });
+      ctx.restore();
+      var hp = clamp01((p - 0.34) / 0.22);
+      ctx.lineWidth = 3; ctx.strokeStyle = withAlpha(env.c1, 0.95); glow(ctx, env.c1, 22);
+      hexagram(ctx, R * 0.6, t * 0.08, hp);
+      nodes(ctx, R * 0.6, t * 0.08, R * 0.03 * clamp01((p - 0.42) / 0.1), "#fff");
+      var hp2 = clamp01((p - 0.44) / 0.2);
+      ctx.lineWidth = 2; ctx.strokeStyle = withAlpha(env.c2, 0.9);
+      hexagram(ctx, R * 0.34, -t * 0.14 + Math.PI / 6, hp2);
+      noglow(ctx);
+      ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      motes.forEach(function (mo) {
+        var lp = (t * mo.sp + mo.o) % 1; ctx.globalAlpha = Math.sin(lp * Math.PI) * clamp01(p * 3) * 0.9;
+        ctx.fillStyle = env.colors[Math.floor(mo.o * env.colors.length) % env.colors.length];
+        var rr = R * (0.3 + 0.7 * mo.o);
+        ctx.beginPath(); ctx.arc(cx + Math.cos(mo.a + t * 0.2) * rr, cy + Math.sin(mo.a + t * 0.2) * rr - lp * h * 0.2, mo.s, 0, TAU); ctx.fill();
+      });
+      ctx.restore(); ctx.globalAlpha = 1;
+      var core = clamp01((p - 0.3) / 0.3);
+      if (core > 0) {
+        var pulse = 0.5 + 0.5 * Math.sin(t * 6), cr = R * (0.1 + 0.18 * core + 0.03 * pulse);
+        var cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr * 2.4);
+        cg.addColorStop(0, withAlpha("#ffffff", 0.95 * core)); cg.addColorStop(0.3, withAlpha(env.c1, 0.8 * core)); cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, cr * 2.4, 0, TAU); ctx.fill(); ctx.restore();
+      }
+      if (p > 0.6 && p < 0.8) {
+        var bl = clamp01((p - 0.6) / 0.06) * clamp01((0.8 - p) / 0.08);
+        ctx.save(); ctx.translate(cx, cy); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = withAlpha("#ffffff", 0.7 * bl); ctx.lineWidth = 2; glow(ctx, env.c1, 30);
+        for (var ry = 0; ry < 12; ry++) { var a2 = ry / 12 * TAU + t * 0.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a2) * R * 1.9, Math.sin(a2) * R * 1.9); ctx.stroke(); }
+        ctx.restore();
+        flash(ctx, w, h, bl * 0.5, env.c1);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      fadeIn(ctx, t, w, h, 0.4);
+    };
+  } };
+
   /* A VHS tape plays colour bars, then the picture tears and glitches into the reveal. */
   SCENES.vhs = { titleAt: 0.52, oddsAt: 0.68, textY: 0.5, make: function (env) {
     var bars = ["#ffffff", "#fde047", "#22d3ee", "#4ade80", "#e879f9", "#ef4444", "#3b82f6"];
@@ -1740,13 +1820,18 @@
 
   /* Every Epic+ aura gets its own scene + accent pairing (no two share one); title style and
      overlay are added on top for extra variety. Below Epic there is no cutscene. */
+  /* Auras this rare (1 in a quintillion or more — the top ranks) get the cinematic "summoning circle" reveal. */
+  var SUMMON_RARITY = 1e18;
   var assignments = null;
   function build(list) {
     var rng = mulberry32(777), pick = mulberry32(4242), pairs = [], used = {};
-    SCENE_KEYS.forEach(function (sc) { ACCENT_KEYS.forEach(function (ac) { if (!SKIP_PAIRS[sc + "|" + ac]) pairs.push(sc + "|" + ac); }); });
+    /* `summon` is reserved for the rarest auras below, so keep it out of the general scene pool. */
+    SCENE_KEYS.forEach(function (sc) { if (sc === "summon") return; ACCENT_KEYS.forEach(function (ac) { if (!SKIP_PAIRS[sc + "|" + ac]) pairs.push(sc + "|" + ac); }); });
     for (var j = pairs.length - 1; j > 0; j--) { var k = Math.floor(rng() * (j + 1)), tmp = pairs[j]; pairs[j] = pairs[k]; pairs[k] = tmp; }
     assignments = {};
     list.forEach(function (a) { var f = FORCED[a.name]; if (f) { used[f.scene + "|" + f.accent] = true; assignments[a.id] = f; } });
+    /* The rarest auras all summon in with the magic circle (each still tinted by its own colours). */
+    list.forEach(function (a) { if (!assignments[a.id] && a.rarity >= SUMMON_RARITY) assignments[a.id] = { scene: "summon", accent: "godrays", title: "slam", overlay: "vignette" }; });
     var ptr = 0, np = pairs.length;
     list.forEach(function (a) {
       if (assignments[a.id] || a.rarity < 10000) return;

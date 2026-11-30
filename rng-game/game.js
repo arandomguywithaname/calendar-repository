@@ -6278,7 +6278,7 @@
       var tl = revealTimeline(aura, sh);
       CS.running = true;
       CS.resolve = resolve;
-      CS.el.className = "cutscene kind-" + kind + " tier-" + aura.tier;
+      CS.el.className = "cutscene kind-" + kind + " tier-" + aura.tier + (tl.reveal ? " scene-" + tl.reveal.scene : "");
       CS.el.style.opacity = "";
       CS.el.style.setProperty("--c1", aura.c1);
       CS.el.style.setProperty("--c2", aura.c2);
