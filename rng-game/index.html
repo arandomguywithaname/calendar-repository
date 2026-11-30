@@ -3,6 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    /* Safety net: every form in this game is handled in JavaScript and none should ever navigate the page.
+       This capture-phase guard stops a form from submitting natively (which, in some in-app browsers, bounces
+       you out to a search page) even if a game script is slow or fails to load. */
+    document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
+  </script>
   <title>Aura Realms RNG</title>
   <meta name="description" content="Roll for 1259 auras across 18 ranks, earn coins, brew potions, battle bots and friends. Can you reach the Omnipotent rank beyond The Unknown?">
   <link rel="preconnect" href="https://fonts.googleapis.com">
