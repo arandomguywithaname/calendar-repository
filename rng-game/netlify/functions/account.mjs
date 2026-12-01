@@ -58,7 +58,7 @@ const CONTEST_MS = 30000; /* how long the rolling device keeps hearing that anot
 const MAX_SAVE_CHARS = 1000000;
 const MAX_GIFTS = 100;    /* gifts a gift box holds before its owner has to open the game and collect them */
 const MAX_GIFT_COUNT = 1000000;
-const MAX_GIFT_COINS = 1e15;  /* coins one gift can carry (a quadrillion) */
+const MAX_GIFT_COINS = 1e30;  /* coins one gift can carry (a nonillion) */
 const ID_RE = /^\d{7}$/;
 const DEVICE_RE = /^[a-z0-9]{8,40}$/;
 /* A per-account secret key: the thing that protects an account beyond its public, shareable 7-digit ID.
@@ -457,7 +457,7 @@ const ACTIONS = {
     let gift;
     if (isCoins) {
       const coins = Number(body.coins);
-      if (!Number.isInteger(coins) || coins < 1 || coins > MAX_GIFT_COINS) return reply(400, { ok: false, code: 98, error: "You can send 1 to 1,000,000,000,000,000 coins at a time." });
+      if (!Number.isInteger(coins) || coins < 1 || coins > MAX_GIFT_COINS) return reply(400, { ok: false, code: 98, error: "You can send 1 to a nonillion (1,000,000,000,000,000,000,000,000,000,000) coins at a time." });
       gift = { id: randomUUID(), from: String(body.id), fromName: null, coins, at: now };
     } else {
       const aura = Number(body.aura), count = Number(body.count == null ? 1 : body.count);
