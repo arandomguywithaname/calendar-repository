@@ -702,6 +702,23 @@
     for (var j = 0; j < 24; j++) mid.push(makeGlyph(env.rng));
     for (var m = 0; m < 120; m++) motes.push({ a: env.rng() * TAU, o: env.rng(), s: 1 + env.rng() * 2.6, sp: 0.12 + env.rng() * 0.28 });
     for (var s = 0; s < 44; s++) specks.push({ x: env.rng(), y: env.rng(), r: 1 + env.rng() * 2 });
+    /* The three opening "paper" cards. The famous lines are reserved for Ultimate Godhead; every other aura
+       draws three different lines from the pool, picked deterministically from its own seed so each aura's
+       intro reads differently. A card is one string (one line) or a [top, bottom] pair (two lines). */
+    var GODHEAD_CARDS = ["Are you serious?", ["You weren't supposed", "to get that."], ["Nobody was ever supposed", "to find this."]];
+    var CARD_POOL = [
+      "Are you kidding me?", "This shouldn't exist.", ["Something is", "very wrong."], "Impossible.",
+      ["The odds were", "never real."], "You broke the game.", ["No one has ever", "seen this."],
+      ["It was sealed", "for a reason."], "Did you feel that?", ["The universe", "just noticed you."],
+      ["This was never", "meant to be found."], ["You've gone", "too far."], "What is this?",
+      ["Reality is", "cracking."], ["Everything changes", "from here."], "There's no going back.",
+      "How did you do that?", ["The seal", "is broken."], ["You are not", "supposed to be here."],
+      ["A legend", "awakens."], "Nobody rolls this.", ["The screen", "is shaking."], "Who are you?",
+      ["This power", "was forbidden."]
+    ];
+    var introCards;
+    if (env.name === "Ultimate Godhead") introCards = GODHEAD_CARDS;
+    else { var poolCopy = CARD_POOL.slice(); introCards = []; for (var cpi = 0; cpi < 3 && poolCopy.length; cpi++) introCards.push(poolCopy.splice(Math.floor(env.rng() * poolCopy.length), 1)[0]); }
     function poly(ctx, R, sides, rot, prog, close) {
       var pts = [];
       for (var v = 0; v < sides; v++) { var a = -Math.PI / 2 + rot + v * TAU / sides; pts.push([Math.cos(a) * R, Math.sin(a) * R]); }
@@ -756,10 +773,16 @@
         specks.forEach(function (sp2) { ctx.beginPath(); ctx.arc(sp2.x * w, ((sp2.y + t * 0.012) % 1) * h, sp2.r, 0, TAU); ctx.fill(); });
         ctx.restore();
         ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#17120e";
-        var a1 = card(0.7, 2.6, 3.3), a2 = card(6.3, 8.2, 8.9), a3 = card(11.2, 13.3, INTRO);
-        if (a1 > 0.01) { ctx.globalAlpha = a1 * washA; fitFont(ctx, "Are you serious?", "italic 600", SERIF, Math.round(h * 0.07), w * 0.82); ctx.fillText("Are you serious?", cx, cy); }
-        if (a2 > 0.01) { ctx.globalAlpha = a2 * washA; var fs2 = fitFont(ctx, "You weren't supposed", "italic 500", SERIF, Math.round(h * 0.058), w * 0.86); ctx.fillText("You weren't supposed", cx, cy - fs2 * 0.62); ctx.fillText("to get that.", cx, cy + fs2 * 0.62); }
-        if (a3 > 0.01) { ctx.globalAlpha = a3 * washA; var fs = fitFont(ctx, "Nobody was ever supposed", "italic 500", SERIF, Math.round(h * 0.05), w * 0.88); ctx.fillText("Nobody was ever supposed", cx, cy - fs * 0.62); ctx.fillText("to find this.", cx, cy + fs * 0.62); }
+        /* Draw one card (string = one line, [top, bottom] = two) at the given alpha. */
+        function drawCard(cd, alpha, sizeFrac) {
+          if (!cd || alpha <= 0.01) return;
+          ctx.globalAlpha = alpha * washA;
+          if (typeof cd === "string") { fitFont(ctx, cd, "italic 600", SERIF, Math.round(h * sizeFrac), w * 0.86); ctx.fillText(cd, cx, cy); }
+          else { var longer = cd[0].length >= cd[1].length ? cd[0] : cd[1]; var fs = fitFont(ctx, longer, "italic 500", SERIF, Math.round(h * sizeFrac * 0.84), w * 0.88); ctx.fillText(cd[0], cx, cy - fs * 0.62); ctx.fillText(cd[1], cx, cy + fs * 0.62); }
+        }
+        drawCard(introCards[0], card(0.7, 2.6, 3.3), 0.07);
+        drawCard(introCards[1], card(6.3, 8.2, 8.9), 0.062);
+        drawCard(introCards[2], card(11.2, 13.3, INTRO), 0.058);
         ctx.restore(); ctx.globalAlpha = 1;
       }
 

@@ -331,8 +331,8 @@
     });
   })();
 
-  /* The RNG — the one final aura, rarer than everything else (1 in 1 vigintillion), a chaotic rainbow, 1,000,000 power. */
-  EXTRA_AURAS.push(["The RNG", 1e63, ["#ff4d4d", "#07070f", "#4dd2ff", "#b84dff", "#4dff88"], 0, 1000000]);
+  /* The RNG — the one final aura, rarer than everything else (1 in 1 vigintillion), a chaotic rainbow, 1,000,000,000 power. */
+  EXTRA_AURAS.push(["The RNG", 1e63, ["#ff4d4d", "#07070f", "#4dd2ff", "#b84dff", "#4dff88"], 0, 1000000000]);
 
   EXTRA_AURAS.forEach(function (e) {
     var a = { name: e[0], rarity: e[1], colors: e[2], special: null, fixed: true };
