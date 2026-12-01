@@ -394,7 +394,7 @@
       breakSkips: 0,
       history: [],
       stats: { best: null, bestShiny: false, shinies: 0, won: 0, lost: 0, pvpWon: 0, pvpLost: 0, earned: 0, streak: 0, bestStreak: 0, cutscenes: 0, giftsSent: 0, giftsReceived: 0, towerWins: 0, breakSkipsEarned: 0 },
-      settings: { sound: true, notifications: true, skipCutscenes: false, skipAnims: false, shortNum: false, buyAmount: 1, useAmount: 1 }
+      settings: { sound: true, notifications: true, skipCutscenes: false, skipAnims: false, shortNum: false, reduceLag: false, buyAmount: 1, useAmount: 1 }
     };
   }
 
@@ -1183,16 +1183,19 @@
     }
     function start() { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } }
     function burst(colors, n, power) {
+      var low = S.settings && S.settings.reduceLag; /* Reduce-lag mode: far fewer particles, no sparkle flicker. */
+      if (low) { n = Math.max(3, Math.round(n * 0.18)); power *= 0.85; }
       resize();
       var c = center();
       for (var i = 0; i < n; i++) {
         var a = Math.random() * Math.PI * 2, sp = (120 + Math.random() * 380) * power;
         parts.push({ x: c.x + Math.cos(a) * c.r * 0.6, y: c.y + Math.sin(a) * c.r * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60 * power,
-          life: 1, decay: 0.45 + Math.random() * 0.7, size: 1.5 + Math.random() * 3 * power, color: colors[Math.floor(Math.random() * colors.length)], spark: Math.random() < 0.3 });
+          life: 1, decay: 0.45 + Math.random() * 0.7, size: 1.5 + Math.random() * 3 * power, color: colors[Math.floor(Math.random() * colors.length)], spark: low ? false : Math.random() < 0.3 });
       }
       start();
     }
     function ring(color, power) {
+      if (S.settings && S.settings.reduceLag) return; /* Reduce-lag mode: skip the shockwave ring. */
       resize();
       var c = center();
       parts.push({ ring: true, x: c.x, y: c.y, rad: c.r, vr: 500 * power, life: 1, decay: 1.1, color: color, width: 6 * power });
@@ -6005,6 +6008,7 @@
     $("#set-shortnum").checked = !!S.settings.shortNum;
     $("#set-skip").checked = !!S.settings.skipCutscenes;
     $("#set-skipanims").checked = !!S.settings.skipAnims;
+    $("#set-reducelag").checked = !!S.settings.reduceLag;
   }
 
   /* ---------- Admin console ---------- */
@@ -6205,6 +6209,8 @@
   function csImpact(level) {
     level = Math.max(0, Math.min(1, level));
     if (S.settings.skipAnims) return;
+    /* Reduce-lag mode: keep the boom but skip the screen flash, shockwave and shake (the laggy bits). */
+    if (S.settings.reduceLag) { Sound.impact(level); return; }
     var shakePx = Math.round(7 + level * 20);
     CS.el.style.setProperty("--shake", shakePx + "px");
     [CS.flash, CS.shock].forEach(function (el) { if (!el) return; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); });
@@ -8690,6 +8696,7 @@
   $("#set-shortnum").addEventListener("change", function (e) { S.settings.shortNum = e.target.checked; save(); renderAll(); if (S.lastRoll !== null && A.byId(S.lastRoll)) $("#roll-odds").textContent = oddsText(A.byId(S.lastRoll), !!S.lastShiny); toast(e.target.checked ? "🔢 Short numbers on (1 in 100T)" : "🔢 Full numbers on", "", 1800); });
   $("#set-skip").addEventListener("change", function (e) { S.settings.skipCutscenes = e.target.checked; save(); });
   $("#set-skipanims").addEventListener("change", function (e) { setSkipAnims(e.target.checked); });
+  $("#set-reducelag").addEventListener("change", function (e) { S.settings.reduceLag = e.target.checked; save(); toast(e.target.checked ? "⚡ Reduce lag on — fewer flashes & explosions" : "⚡ Reduce lag off — full effects back", "", 2000); });
   setInterval(updateRollSpeed, 100);
   updateRollSpeed();
   $("#btn-skip-anim").addEventListener("click", function () {
