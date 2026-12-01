@@ -696,7 +696,7 @@
      caves in and a huge, dense, screen-filling magic sigil draws itself: many concentric rings, tick gauges,
      two rings of rotating runes, radial spokes, a hexagon + Star-of-David with glowing nodes and nested
      triangles, rising embers and a blinding core burst as the name lands. Tinted by the aura's own colours. */
-  SCENES.summon = { titleAt: 0.88, oddsAt: 0.95, textY: 0.5, durScale: 1.8, make: function (env) {
+  SCENES.summon = { titleAt: 0.9, oddsAt: 0.96, textY: 0.5, durScale: 2.1, make: function (env) {
     var rim = [], mid = [], motes = [], specks = [];
     for (var i = 0; i < 40; i++) rim.push(makeGlyph(env.rng));
     for (var j = 0; j < 24; j++) mid.push(makeGlyph(env.rng));
@@ -719,6 +719,11 @@
     var introCards;
     if (env.name === "Ultimate Godhead") introCards = GODHEAD_CARDS;
     else { var poolCopy = CARD_POOL.slice(); introCards = []; for (var cpi = 0; cpi < 3 && poolCopy.length; cpi++) introCards.push(poolCopy.splice(Math.floor(env.rng() * poolCopy.length), 1)[0]); }
+    /* The opening "rarity climb": a slot that ratchets up through the tier names and locks on this aura's rank. */
+    var TIERS = global.AURAS.TIERS;
+    var finalIdx = TIERS.indexOf(global.AURAS.tierOf(env.aura)); if (finalIdx < 0) finalIdx = TIERS.length - 1;
+    var startIdx = Math.max(0, Math.min(4, finalIdx - 1)); /* start around Legendary and climb up */
+    var climbState = { idx: -1, tChange: 0 };
     function poly(ctx, R, sides, rot, prog, close) {
       var pts = [];
       for (var v = 0; v < sides; v++) { var a = -Math.PI / 2 + rot + v * TAU / sides; pts.push([Math.cos(a) * R, Math.sin(a) * R]); }
@@ -752,8 +757,36 @@
       field.addColorStop(0, withAlpha(env.c1, 0.34)); field.addColorStop(0.55, withAlpha(env.c2, 0.18)); field.addColorStop(1, "#040208");
       fill(ctx, w, h, field);
 
-      /* ----- opening "paper" with three serif cards, timed in SECONDS and spaced ~3s apart ----- */
-      var INTRO = 14.6, CAVE = 1.3, circleStart = INTRO - CAVE;
+      var CLIMB_END = 5.8, INTRO = 17.5, CAVE = 1.3, circleStart = INTRO - CAVE;
+
+      /* ===== PHASE 1 — the rarity climb: a slot ratchets up through the tier names, then locks on the rank ===== */
+      if (t < CLIMB_END) {
+        var cStart = 0.4, cRun = 3.6, climbing = t < cStart + cRun;
+        var cProg = ease(clamp01((t - cStart) / cRun));
+        var idx = climbing ? Math.round(startIdx + cProg * (finalIdx - startIdx)) : finalIdx;
+        idx = Math.max(0, Math.min(TIERS.length - 1, idx));
+        if (idx !== climbState.idx) { climbState.idx = idx; climbState.tChange = t; }
+        var tier = TIERS[idx], col = tier.color;
+        var cglow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.65);
+        cglow.addColorStop(0, withAlpha(col, 0.32)); cglow.addColorStop(0.6, withAlpha(col, 0.08)); cglow.addColorStop(1, "rgba(0,0,0,0)");
+        fill(ctx, w, h, cglow);
+        var pop = 1 + 0.16 * Math.max(0, 1 - (t - climbState.tChange) / 0.13);        /* a little kick on each tick */
+        var lockT = t - (cStart + cRun), lockB = climbing ? 0 : Math.max(0, 1 - lockT / 0.45);
+        var scale = pop * (1 + 0.34 * lockB);                                          /* a big bounce when it locks */
+        ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = "700 " + Math.round(h * 0.026) + "px Rajdhani, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.55)";
+        ctx.fillText(climbing ? "UPGRADING RARITY" : "✦  RARITY  ✦", cx, cy - h * 0.13);
+        var tlabel = (tier.name + (climbing ? " ?" : "")).toUpperCase();
+        fitFont(ctx, tlabel, "800", "Cinzel, Georgia, serif", Math.round(h * 0.092 * scale), w * 0.9);
+        glow(ctx, col, climbing ? 18 : 36); ctx.fillStyle = col;
+        ctx.fillText(tlabel, cx, cy);
+        noglow(ctx); ctx.restore();
+        if (!climbing && lockT < 0.35) flash(ctx, w, h, (0.35 - lockT) * 1.3, col);
+        fadeIn(ctx, t, w, h, 0.4);
+        return;
+      }
+
+      /* ===== PHASE 2 — the "paper" with three serif cards (fades up after the climb) ===== */
       /* alpha of a card: fade in over 0.7s from inS, hold to holdEnd, fade out by outS. */
       function card(inS, holdEnd, outS) {
         if (t < inS || t >= outS) return 0;
@@ -762,7 +795,7 @@
         return 1 - (t - holdEnd) / (outS - holdEnd);
       }
       if (t < INTRO) {
-        var washA = clamp01((INTRO - t) / CAVE);
+        var washA = clamp01((t - CLIMB_END) / 0.6) * clamp01((INTRO - t) / CAVE);
         var pale = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.9);
         pale.addColorStop(0, withAlpha("#f2ece9", 0.99 * washA)); pale.addColorStop(1, withAlpha("#d6cecb", 0.97 * washA));
         fill(ctx, w, h, pale);
@@ -780,9 +813,9 @@
           if (typeof cd === "string") { fitFont(ctx, cd, "italic 600", SERIF, Math.round(h * sizeFrac), w * 0.86); ctx.fillText(cd, cx, cy); }
           else { var longer = cd[0].length >= cd[1].length ? cd[0] : cd[1]; var fs = fitFont(ctx, longer, "italic 500", SERIF, Math.round(h * sizeFrac * 0.84), w * 0.88); ctx.fillText(cd[0], cx, cy - fs * 0.62); ctx.fillText(cd[1], cx, cy + fs * 0.62); }
         }
-        drawCard(introCards[0], card(0.7, 2.6, 3.3), 0.07);
-        drawCard(introCards[1], card(6.3, 8.2, 8.9), 0.062);
-        drawCard(introCards[2], card(11.2, 13.3, INTRO), 0.058);
+        drawCard(introCards[0], card(6.7, 8.6, 9.3), 0.07);
+        drawCard(introCards[1], card(11.0, 12.9, 13.6), 0.062);
+        drawCard(introCards[2], card(15.0, 16.4, INTRO), 0.058);
         ctx.restore(); ctx.globalAlpha = 1;
       }
 
@@ -834,8 +867,8 @@
         cg.addColorStop(0, withAlpha("#ffffff", 0.95 * core)); cg.addColorStop(0.3, withAlpha(env.c1, 0.85 * core)); cg.addColorStop(1, "rgba(0,0,0,0)");
         ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, crr * 2.6, 0, TAU); ctx.fill(); ctx.restore();
       }
-      /* A one-time blinding burst as the sigil completes and the name lands (~16.8s in). */
-      var bl = clamp01((t - 16.3) / 0.4) * clamp01((18.3 - t) / 1.3);
+      /* A one-time blinding burst as the sigil completes and the name lands (~20s in). */
+      var bl = clamp01((t - 19.4) / 0.4) * clamp01((21.6 - t) / 1.3);
       if (bl > 0) {
         ctx.save(); ctx.translate(cx, cy); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = withAlpha("#ffffff", 0.7 * bl); ctx.lineWidth = 2; glow(ctx, env.c1, 30);
         for (var ry = 0; ry < 16; ry++) { var a2 = ry / 16 * TAU + t * 0.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a2) * R * 2, Math.sin(a2) * R * 2); ctx.stroke(); }

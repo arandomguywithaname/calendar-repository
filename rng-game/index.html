@@ -9,14 +9,14 @@
        you out to a search page) even if a game script is slow or fails to load. */
     document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
     /* Start loading the reveal serif early so the canvas can draw with it (canvas won't fetch a font itself). */
-    try { if (document.fonts && document.fonts.load) ["italic 500 20px 'EB Garamond'", "italic 600 20px 'EB Garamond'", "600 20px 'EB Garamond'"].forEach(function (f) { document.fonts.load(f); }); } catch (e) {}
+    try { if (document.fonts && document.fonts.load) ["italic 500 20px 'EB Garamond'", "italic 600 20px 'EB Garamond'", "600 20px 'EB Garamond'", "800 20px Cinzel", "700 20px Rajdhani"].forEach(function (f) { document.fonts.load(f); }); } catch (e) {}
   </script>
   <title>Aura Realms RNG</title>
   <meta name="description" content="Roll for 1259 auras across 18 ranks, earn coins, brew potions, battle bots and friends. Can you reach the Omnipotent rank beyond The Unknown?">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=95.4">
+  <link rel="stylesheet" href="style.css?v=95.6">
 </head>
 <body>
   <div class="bg-stars" aria-hidden="true"></div>
@@ -523,7 +523,7 @@
     </section>
   </main>
 
-  <footer class="foot">Aura Realms RNG · <span id="game-version">Version 95.4</span> · progress is saved in your browser</footer>
+  <footer class="foot">Aura Realms RNG · <span id="game-version">Version 95.6</span> · progress is saved in your browser</footer>
 
   <!-- Cutscene overlay -->
   <div id="cutscene" class="cutscene hidden">
@@ -661,9 +661,9 @@
 
   <!-- Bump every ?v= and the footer version together on each update so browsers load the new files. -->
   <script src="peerjs.min.js"></script>
-  <script src="auras.js?v=95.4"></script>
-  <script src="abilities.js?v=95.4"></script>
-  <script src="reveals.js?v=95.4"></script>
-  <script src="game.js?v=95.4"></script>
+  <script src="auras.js?v=95.6"></script>
+  <script src="abilities.js?v=95.6"></script>
+  <script src="reveals.js?v=95.6"></script>
+  <script src="game.js?v=95.6"></script>
 </body>
 </html>
