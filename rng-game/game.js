@@ -6244,7 +6244,8 @@
       var pace = REVEAL_PACE[Math.max(3, Math.min(10, tierIndex(aura)))];
       r = REVEALS.assign(aura) || { scene: "pulse", title: "blur", overlay: "none" };
       var scene = REVEALS.SCENES[r.scene];
-      text = aura.name; sceneDur = pace.scene; style = r.title; hold = pace.hold;
+      /* A scene may ask for a longer run (the summon reveal does, so its paper cards have room to breathe). */
+      text = aura.name; sceneDur = pace.scene * (scene.durScale || 1); style = r.title; hold = pace.hold;
       titleAt = scene.titleAt * sceneDur; oddsFloor = scene.oddsAt * sceneDur;
       step = Math.min(0.16, Math.max(0.045, pace.spell / Math.max(1, text.length)));
     }

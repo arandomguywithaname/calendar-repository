@@ -696,7 +696,7 @@
      caves in and a huge, dense, screen-filling magic sigil draws itself: many concentric rings, tick gauges,
      two rings of rotating runes, radial spokes, a hexagon + Star-of-David with glowing nodes and nested
      triangles, rising embers and a blinding core burst as the name lands. Tinted by the aura's own colours. */
-  SCENES.summon = { titleAt: 0.68, oddsAt: 0.83, textY: 0.5, make: function (env) {
+  SCENES.summon = { titleAt: 0.88, oddsAt: 0.95, textY: 0.5, durScale: 1.8, make: function (env) {
     var rim = [], mid = [], motes = [], specks = [];
     for (var i = 0; i < 40; i++) rim.push(makeGlyph(env.rng));
     for (var j = 0; j < 24; j++) mid.push(makeGlyph(env.rng));
@@ -727,43 +727,46 @@
       var sh = clamp01(prog) * n;
       for (var k = 0; k < n; k++) { if (k >= sh) break; var a = rot + k * TAU / n; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R); ctx.lineTo(Math.cos(a) * (R - len), Math.sin(a) * (R - len)); ctx.stroke(); }
     }
+    var SERIF = "'EB Garamond', Georgia, serif"; /* the classic book serif the clips use, not the game's own font */
     return function (ctx, t, w, h) {
-      var p = t / env.dur, cx = w / 2, cy = h / 2, R = Math.max(w, h) * 0.46, gs = R * 0.082;
+      var cx = w / 2, cy = h / 2, R = Math.max(w, h) * 0.5, gs = R * 0.078;
       fill(ctx, w, h, "#060308");
-      var field = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
+      var field = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.4);
       field.addColorStop(0, withAlpha(env.c1, 0.34)); field.addColorStop(0.55, withAlpha(env.c2, 0.18)); field.addColorStop(1, "#040208");
       fill(ctx, w, h, field);
 
-      /* ----- opening "paper" with engraved serif text ----- */
-      var introEnd = 0.4;
-      if (p < introEnd + 0.04) {
-        /* The paper stays fully bright while the words are on screen, then caves in fast over the last moment. */
-        var washA = clamp01((introEnd - p) / 0.06);
+      /* ----- opening "paper" with three serif cards, timed in SECONDS and spaced ~3s apart ----- */
+      var INTRO = 14.6, CAVE = 1.3, circleStart = INTRO - CAVE;
+      /* alpha of a card: fade in over 0.7s from inS, hold to holdEnd, fade out by outS. */
+      function card(inS, holdEnd, outS) {
+        if (t < inS || t >= outS) return 0;
+        if (t < inS + 0.7) return (t - inS) / 0.7;
+        if (t < holdEnd) return 1;
+        return 1 - (t - holdEnd) / (outS - holdEnd);
+      }
+      if (t < INTRO) {
+        var washA = clamp01((INTRO - t) / CAVE);
         var pale = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.9);
         pale.addColorStop(0, withAlpha("#f2ece9", 0.99 * washA)); pale.addColorStop(1, withAlpha("#d6cecb", 0.97 * washA));
         fill(ctx, w, h, pale);
-        ctx.save(); ctx.strokeStyle = withAlpha("#1a1410", 0.06 * washA); ctx.lineWidth = 2;
-        for (var rr = 1; rr <= 6; rr++) { ctx.beginPath(); ctx.arc(cx, cy, rr * R * 0.12 * (1 + p * 0.5), 0, TAU); ctx.stroke(); }
+        ctx.save(); ctx.strokeStyle = withAlpha("#1a1410", 0.05 * washA); ctx.lineWidth = 2;
+        for (var rr = 1; rr <= 6; rr++) { ctx.beginPath(); ctx.arc(cx, cy, rr * R * 0.1 * (1 + t * 0.03), 0, TAU); ctx.stroke(); }
         ctx.restore();
         ctx.save(); ctx.fillStyle = withAlpha("#1a1410", 0.4 * washA);
-        specks.forEach(function (sp2) { ctx.beginPath(); ctx.arc(sp2.x * w, ((sp2.y + t * 0.015) % 1) * h, sp2.r, 0, TAU); ctx.fill(); });
+        specks.forEach(function (sp2) { ctx.beginPath(); ctx.arc(sp2.x * w, ((sp2.y + t * 0.012) % 1) * h, sp2.r, 0, TAU); ctx.fill(); });
         ctx.restore();
         ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#17120e";
-        /* Three serif "cards": disbelief, then two ominous lines, each fading in over the paper in turn. */
-        var l1 = clamp01((p - 0.03) / 0.05) * clamp01((0.15 - p) / 0.03);
-        var l2 = clamp01((p - 0.16) / 0.05) * clamp01((0.27 - p) / 0.03);
-        var l3 = clamp01((p - 0.28) / 0.05);
-        if (l1 > 0.02) { ctx.globalAlpha = l1 * washA; fitFont(ctx, "Are you serious?", "italic 700", "Georgia, 'Times New Roman', serif", Math.round(h * 0.075), w * 0.8); ctx.fillText("Are you serious?", cx, cy); }
-        if (l2 > 0.02) { ctx.globalAlpha = l2 * washA; var fs2 = fitFont(ctx, "You weren't supposed", "italic 600", "Georgia, 'Times New Roman', serif", Math.round(h * 0.06), w * 0.86); ctx.fillText("You weren't supposed", cx, cy - fs2 * 0.62); ctx.fillText("to get that.", cx, cy + fs2 * 0.62); }
-        if (l3 > 0.02) { ctx.globalAlpha = l3 * washA; var fs = fitFont(ctx, "Nobody was ever supposed", "italic 600", "Georgia, 'Times New Roman', serif", Math.round(h * 0.052), w * 0.88); ctx.fillText("Nobody was ever supposed", cx, cy - fs * 0.62); ctx.fillText("to find this.", cx, cy + fs * 0.62); }
+        var a1 = card(0.7, 2.6, 3.3), a2 = card(6.3, 8.2, 8.9), a3 = card(11.2, 13.3, INTRO);
+        if (a1 > 0.01) { ctx.globalAlpha = a1 * washA; fitFont(ctx, "Are you serious?", "italic 600", SERIF, Math.round(h * 0.07), w * 0.82); ctx.fillText("Are you serious?", cx, cy); }
+        if (a2 > 0.01) { ctx.globalAlpha = a2 * washA; var fs2 = fitFont(ctx, "You weren't supposed", "italic 500", SERIF, Math.round(h * 0.058), w * 0.86); ctx.fillText("You weren't supposed", cx, cy - fs2 * 0.62); ctx.fillText("to get that.", cx, cy + fs2 * 0.62); }
+        if (a3 > 0.01) { ctx.globalAlpha = a3 * washA; var fs = fitFont(ctx, "Nobody was ever supposed", "italic 500", SERIF, Math.round(h * 0.05), w * 0.88); ctx.fillText("Nobody was ever supposed", cx, cy - fs * 0.62); ctx.fillText("to find this.", cx, cy + fs * 0.62); }
         ctx.restore(); ctx.globalAlpha = 1;
       }
 
-      /* ----- the sigil draws in and fills the screen ----- */
-      var cp = clamp01((p - 0.34) / 0.66);
+      /* ----- the sigil draws in and fills the screen (no zoom) ----- */
+      var cp = clamp01((t - circleStart) / 3.5);
       if (cp <= 0) { fadeIn(ctx, t, w, h, 0.4); return; }
       ctx.save(); ctx.translate(cx, cy);
-      var zoom = 0.78 + ease(cp) * 0.4; ctx.scale(zoom, zoom);
       ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round"; ctx.lineJoin = "round";
       glow(ctx, env.c1, 16); ctx.strokeStyle = env.c1;
       [[1.05, 3, 0.0], [0.98, 1.5, 0.03], [0.9, 2.5, 0.06], [0.73, 2, 0.12], [0.67, 1.5, 0.15], [0.5, 2, 0.2], [0.3, 1.5, 0.26]].forEach(function (rg) {
@@ -808,8 +811,9 @@
         cg.addColorStop(0, withAlpha("#ffffff", 0.95 * core)); cg.addColorStop(0.3, withAlpha(env.c1, 0.85 * core)); cg.addColorStop(1, "rgba(0,0,0,0)");
         ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, crr * 2.6, 0, TAU); ctx.fill(); ctx.restore();
       }
-      if (p > 0.62 && p < 0.84) {
-        var bl = clamp01((p - 0.62) / 0.05) * clamp01((0.84 - p) / 0.08);
+      /* A one-time blinding burst as the sigil completes and the name lands (~16.8s in). */
+      var bl = clamp01((t - 16.3) / 0.4) * clamp01((18.3 - t) / 1.3);
+      if (bl > 0) {
         ctx.save(); ctx.translate(cx, cy); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = withAlpha("#ffffff", 0.7 * bl); ctx.lineWidth = 2; glow(ctx, env.c1, 30);
         for (var ry = 0; ry < 16; ry++) { var a2 = ry / 16 * TAU + t * 0.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a2) * R * 2, Math.sin(a2) * R * 2); ctx.stroke(); }
         ctx.restore();

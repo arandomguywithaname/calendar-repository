@@ -1083,7 +1083,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
 
 /* ===================== Summoning-circle reveal — the rarest auras (Sol's RNG style) ===================== */
 /* The name sits glowing in the middle of the sigil, in an engraved serif like the clips. */
-.cutscene.scene-summon .cs-title { font-family: "Times New Roman", Georgia, serif; font-weight: 700; letter-spacing: .14em;
+.cutscene.scene-summon .cs-title { font-family: "EB Garamond", Georgia, serif; font-weight: 600; letter-spacing: .14em;
   color: #fff; text-shadow: 0 0 10px var(--c1), 0 0 26px var(--c1), 0 0 60px var(--c2), 0 2px 2px rgba(0,0,0,.6); }
 .cutscene.scene-summon .cs-pre { color: rgba(255,255,255,.85); letter-spacing: .55em; }
 .cutscene.scene-summon .cs-odds { color: #fff; text-shadow: 0 0 10px var(--c1), 0 0 30px var(--c2); letter-spacing: .32em; }
