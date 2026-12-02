@@ -8294,7 +8294,7 @@
         cpPrint("▶ rolling " + a.name + " …", "ok");
         switchTab("roll"); requestRoll(a, false);
       } },
-    { name: "max_coins", self: true, sig: "()", desc: "set coins to 809 septillion", run: function () { S.coins = 8.09e26; cpPrint("🪙 coins = " + fmt(S.coins), "ok"); } },
+    { name: "max_coins", self: true, sig: "()", desc: "set coins to the maximum (1e308)", run: function () { S.coins = 1e308; cpPrint("🪙 coins = " + fmt(S.coins), "ok"); } },
     { name: "max_doubloons", self: true, sig: "()", desc: "set doubloons to 809 septillion", run: function () { S.doubloons = 8.09e26; cpPrint("🪙 doubloons = " + fmt(S.doubloons), "ok"); } },
     { name: "max_gems", self: true, sig: "()", desc: "set gems to 1,000,000,000", run: function () { S.gems = 1e9; cpPrint("💎 gems = " + fmt(S.gems), "ok"); } },
     { name: "max_luck", self: true, sig: "()", desc: "900 vigintillion luck for 1,000,000 rolls", run: function () { S.luckEffects.push({ mult: 9e65, rolls: 1e6 }); cpPrint("🍀 luck ×" + fmtShort(9e65) + " for 1,000,000 rolls", "ok"); } },
