@@ -871,7 +871,47 @@
         default: s.tone(600, 0, 0.1, "square", 0.03);
       }
     },
-    buy: function () { this.tone(880, 0, 0.1, "triangle", 0.06); this.tone(1320, 0.08, 0.15, "triangle", 0.06); }
+    buy: function () { this.tone(880, 0, 0.1, "triangle", 0.06); this.tone(1320, 0.08, 0.15, "triangle", 0.06); },
+    /* A synthesised Phonk loop (cowbell riff + 808 + kick + hats) for the rarest "quote" reveals. 150 BPM, so
+       the rarity-climb's zoom can punch to the same beat. All generated — no audio files. */
+    PHONK_BPM: 150,
+    phonk: {
+      iv: null, master: null, ac: null, next: 0, step: 0, noise: null,
+      start: function () {
+        var c = Sound.get(); if (!c) return;      /* respects the Sound setting */
+        this.stop();
+        this.ac = c;
+        var m = c.createGain(); m.gain.setValueAtTime(0.0001, c.currentTime + 0.01);
+        m.gain.exponentialRampToValueAtTime(0.5, c.currentTime + 0.5);
+        m.connect(c.destination); this.master = m;
+        if (!this.noise) { var nb = c.createBuffer(1, Math.floor(c.sampleRate * 0.3), c.sampleRate), d = nb.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = nb; }
+        this.step = 0; this.next = c.currentTime + 0.12;
+        var self = this;
+        this.iv = setInterval(function () { self.tick(); }, 25);
+      },
+      stop: function () {
+        if (this.iv) { clearInterval(this.iv); this.iv = null; }
+        if (this.master && this.ac) { try { var g = this.master.gain, t = this.ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(0.0001, g.value), t); g.exponentialRampToValueAtTime(0.0001, t + 0.25); var mm = this.master; setTimeout(function () { try { mm.disconnect(); } catch (e) {} }, 400); } catch (e) {} }
+        this.master = null;
+      },
+      tick: function () {
+        var c = this.ac; if (!c || !this.master) return;
+        var beat = 60 / Sound.PHONK_BPM, stepDur = beat / 2;   /* 8th-note grid */
+        while (this.next < c.currentTime + 0.25) { this.hit(c, this.master, this.next, this.step % 16, beat); this.next += stepDur; this.step++; }
+      },
+      hit: function (c, dst, at, s, beat) {
+        if ({ 0: 1, 3: 1, 6: 1, 8: 1, 11: 1, 14: 1 }[s]) this.kick(c, dst, at);
+        var mel = [622, 0, 466, 523, 0, 466, 415, 0, 622, 0, 466, 523, 0, 415, 466, 0][s];
+        if (mel) this.bell(c, dst, at, mel);
+        if (s === 0) this.b808(c, dst, at, 55, beat * 3);
+        if (s === 8) this.b808(c, dst, at, 49, beat * 3);
+        this.hat(c, dst, at, s % 2 ? 0.11 : 0.045);
+      },
+      kick: function (c, dst, at) { var o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(165, at); o.frequency.exponentialRampToValueAtTime(45, at + 0.11); g.gain.setValueAtTime(0.9, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22); o.connect(g); g.connect(dst); o.start(at); o.stop(at + 0.24); },
+      bell: function (c, dst, at, f) { [f, f * 1.5].forEach(function (ff, i) { var o = c.createOscillator(), g = c.createGain(); o.type = "square"; o.frequency.value = ff; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(i ? 0.045 : 0.085, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.13); o.connect(g); g.connect(dst); o.start(at); o.stop(at + 0.15); }); },
+      b808: function (c, dst, at, f, dur) { var o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f * 1.5, at); o.frequency.exponentialRampToValueAtTime(f, at + 0.05); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.5, at + 0.02); g.gain.exponentialRampToValueAtTime(0.001, at + dur); o.connect(g); g.connect(dst); o.start(at); o.stop(at + dur + 0.05); },
+      hat: function (c, dst, at, vol) { if (!this.noise) return; var src = c.createBufferSource(); src.buffer = this.noise; var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 7000; var g = c.createGain(); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.05); src.connect(hp); hp.connect(g); g.connect(dst); src.start(at); src.stop(at + 0.06); }
+    }
   };
 
   /* ---------- HUD and shared renders ---------- */
@@ -6347,6 +6387,8 @@
       var impactLevel = kind !== "generic" ? 1 : Math.max(0, Math.min(1, (tierIndex(aura) - 2) / 8));
       if (sh) impactLevel = Math.min(1, impactLevel + 0.2);
       csTimer(tl.titleAt * 1000, function () { csImpact(impactLevel); });
+      /* The "quote" reveals (the summon sigil) get a Phonk beat; the rarity-climb punch-zooms to it. */
+      if (tl.reveal && tl.reveal.scene === "summon") Sound.phonk.start();
       csTimer(tl.skipAt * 1000, function () { CS.hint.classList.add("show"); if (tl.wait) CS.hint.classList.add("wait"); });
       csTimer((CS.endAt - CUTSCENE_FADE) * 1000, function () { CS.el.style.opacity = "0"; });
 
@@ -6371,6 +6413,7 @@
 
   function endCutscene() {
     if (!CS.running) return;
+    Sound.phonk.stop();
     cancelAnimationFrame(CS.raf);
     CS.timers.forEach(clearTimeout);
     CS.timers = [];
@@ -9032,6 +9075,7 @@
     reveals: REVEALS,
     revealTimeline: function (name, shiny) { var a = findAura(name); return a ? revealTimeline(a, !!shiny) : null; },
     auraInfo: function (id) { var a = A.byId(id); return a ? { id: a.id, name: a.name, rarity: a.rarity, tier: tierName(a) } : null; },
+    phonking: function () { return !!(Sound.phonk && Sound.phonk.iv); },
     admin: runAdmin,
     unlockAdmin: unlockAdmin,
     engine: Engine,

@@ -767,13 +767,17 @@
         idx = Math.max(0, Math.min(TIERS.length - 1, idx));
         if (idx !== climbState.idx) { climbState.idx = idx; climbState.tChange = t; }
         var tier = TIERS[idx], col = tier.color;
-        var cglow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.65);
-        cglow.addColorStop(0, withAlpha(col, 0.32)); cglow.addColorStop(0.6, withAlpha(col, 0.08)); cglow.addColorStop(1, "rgba(0,0,0,0)");
-        fill(ctx, w, h, cglow);
         var pop = 1 + 0.16 * Math.max(0, 1 - (t - climbState.tChange) / 0.13);        /* a little kick on each tick */
         var lockT = t - (cStart + cRun), lockB = climbing ? 0 : Math.max(0, 1 - lockT / 0.45);
         var scale = pop * (1 + 0.34 * lockB);                                          /* a big bounce when it locks */
-        ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        /* Punch-zoom to the Phonk beat (150 BPM): a fast scale-in on each beat that settles back — only a bit. */
+        var zbeat = 60 / 150, bph = (((t - 0.1) % zbeat) + zbeat) % zbeat / zbeat;
+        var zoom = 1 + 0.06 * Math.pow(1 - bph, 2.2);
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(zoom, zoom); ctx.translate(-cx, -cy);
+        var cglow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.65);
+        cglow.addColorStop(0, withAlpha(col, 0.32)); cglow.addColorStop(0.6, withAlpha(col, 0.08)); cglow.addColorStop(1, "rgba(0,0,0,0)");
+        fill(ctx, w, h, cglow);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.font = "700 " + Math.round(h * 0.026) + "px Rajdhani, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.55)";
         ctx.fillText(climbing ? "UPGRADING RARITY" : "✦  RARITY  ✦", cx, cy - h * 0.13);
         var tlabel = (tier.name + (climbing ? " ?" : "")).toUpperCase();
