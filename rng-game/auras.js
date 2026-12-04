@@ -1,8 +1,9 @@
-/* auras.js — generates the 1259 auras of Aura Realms deterministically: 784 generated ones (Common at 1 in 2
+/* auras.js — generates the 3259 auras of Aura Realms deterministically: 784 generated ones (Common at 1 in 2
    up to Fury of Darkness at 1 in 1,000,000,000), 20 hand-made Forbidden auras beyond it (up to Null Dominion at
    1 in 80,000,000,000), 42 Administrative auras, the Chosen rank from The Chosen One (1 in 1,000,000,000,000,000)
-   up to The Unknown (1 in 1,000,000,000,000,000,000), and 400 newer auras in seven ranks beyond that — Ascendant,
-   Empyrean, Primordial, Omniscient, Boundless, Infinite and Omnipotent — each stronger than The Unknown.
+   up to The Unknown (1 in 1,000,000,000,000,000,000), 400 auras in seven ranks beyond that — Ascendant, Empyrean,
+   Primordial, Omniscient, Boundless, Infinite and Omnipotent — then The RNG (1 in 1e63), and finally 2000 auras
+   across ten more ranks (Transfinite … Oblivion) rarer and stronger than The RNG, up to The Impossible (1 in 1e222).
    Rarity is expressed as "1 in N". */
 (function (global) {
   "use strict";
@@ -45,7 +46,9 @@
     { key: "omniscient",   name: "Omniscient",   max: 1e39,     color: "#2dd4bf", cutscene: 7 },
     { key: "boundless",    name: "Boundless",    max: 1e46,     color: "#f472b6", cutscene: 7 },
     { key: "infinite",     name: "Infinite",     max: 1e54,     color: "#818cf8", cutscene: 7 },
-    { key: "omnipotent",   name: "Omnipotent",   max: Infinity, color: "#f87171", cutscene: 7 }
+    { key: "omnipotent",   name: "Omnipotent",   max: 1.1e63,   color: "#f87171", cutscene: 7 }
+    /* Ten more ranks beyond Omnipotent (for the 2000 auras rarer and stronger than The RNG) are appended
+       to TIERS just below, after TIER_COIN_BONUS, so the last of them is the Infinity catch-all. */
   ];
 
   var TIER_COIN_BONUS = {
@@ -54,6 +57,31 @@
     ascendant: 100000000, empyrean: 250000000, primordial: 600000000, omniscient: 1500000000,
     boundless: 4000000000, infinite: 10000000000, omnipotent: 30000000000
   };
+
+  /* ── Beyond Omnipotent ── ten new ranks that hold the 2000 auras rarer and stronger than The RNG, climbing
+     from 1 in ~1e63 up to 1 in 1e222. Their rarity bands are log-spaced and shared with the aura generator
+     lower down (which fills each rank). The last rank is the Infinity catch-all. */
+  var BEYOND_RANKS = [
+    { key: "transfinite", name: "Transfinite", hue: 285, count: 200 },
+    { key: "omniversal",  name: "Omniversal",  hue: 190, count: 200 },
+    { key: "eschaton",    name: "Eschaton",    hue: 14,  count: 200 },
+    { key: "paradox",     name: "Paradox",     hue: 330, count: 200 },
+    { key: "hyperreal",   name: "Hyperreal",   hue: 158, count: 200 },
+    { key: "nullity",     name: "Nullity",     hue: 210, count: 200 },
+    { key: "apocryphal",  name: "Apocryphal",  hue: 48,  count: 200 },
+    { key: "impossible",  name: "Impossible",  hue: 265, count: 200 },
+    { key: "unfathomed",  name: "Unfathomed",  hue: 224, count: 200 },
+    { key: "oblivion",    name: "Oblivion",    hue: 300, count: 200 }
+  ];
+  var BEYOND_LOW = 1.2e63, BEYOND_TOP = 1e222;
+  var BEYOND_R = Math.pow(BEYOND_TOP / BEYOND_LOW, 1 / BEYOND_RANKS.length);
+  BEYOND_RANKS.forEach(function (r, i) {
+    r.low = BEYOND_LOW * Math.pow(BEYOND_R, i);
+    r.high = BEYOND_LOW * Math.pow(BEYOND_R, i + 1);
+    var last = i === BEYOND_RANKS.length - 1;
+    TIERS.push({ key: r.key, name: r.name, max: last ? Infinity : r.high, color: "hsl(" + r.hue + ", 85%, 62%)", cutscene: 7 });
+    TIER_COIN_BONUS[r.key] = Math.round(30000000000 * Math.pow(3, i + 1)); /* escalating coin bonus above Omnipotent */
+  });
 
   /* Battle power grows with rarity; every aura gets twice the base curve. */
   function powerFor(rarity) { return 2 * Math.round(10 + 8 * Math.pow(Math.log2(rarity), 1.7)); }
@@ -331,8 +359,53 @@
     });
   })();
 
-  /* The RNG — the one final aura, rarer than everything else (1 in 1 vigintillion), a chaotic rainbow, 1,000,000,000 power. */
+  /* The RNG — a vigintillion-rare chaotic rainbow (1 in 1e63), 1,000,000,000 power. Once the strongest; now the
+     doorway to the Beyond ranks. */
   EXTRA_AURAS.push(["The RNG", 1e63, ["#ff4d4d", "#07070f", "#4dd2ff", "#b84dff", "#4dff88"], 0, 1000000000]);
+
+  /* ── Beyond The RNG ── 2000 auras rarer and stronger than The RNG, filling the ten new ranks from 1 in ~1e63
+     up to 1 in 1e222, with power climbing from 1.5 billion to a quintillion. The single rarest, "The Impossible",
+     is exactly 1 in 1e222. Names, odds, colours, power and shiny forms are all generated deterministically, and
+     these are appended last so no existing aura's ID ever changes. */
+  (function () {
+    var PRE = ["Transfinite", "Omniversal", "Eschatonic", "Paradoxal", "Hyperreal", "Unfathomable", "Acausal", "Noumenal",
+      "Abyssic", "Entropic", "Metacosmic", "Pandimensional", "Supraliminal", "Ineffable", "Apophatic", "Unwritten",
+      "Forsaken", "Unmade", "Deiform", "Theurgic", "Apotheotic", "Cataclysmic", "Voidborn", "Starless", "Recursive",
+      "Fractal", "Zeroth", "Nameless", "Unknowable", "Hollowed", "Obsidian", "Argent", "Spectral", "Sunless",
+      "Dreadful", "Silent", "Final", "Ghostly", "Impossible", "Boundless", "Shrouded", "Withered", "Cindered", "Umbral", "Lucent"];
+    var CORE = ["Oblivion", "Singularity", "Omega", "Genesis", "Void", "Paradigm", "Horizon", "Eschaton", "Nexus",
+      "Continuum", "Monad", "Aleph", "Everything", "Nothing", "Threshold", "Cipher", "Requiem", "Catalyst", "Cataclysm",
+      "Maelstrom", "Nadir", "Keystone", "Crucible", "Lattice", "Spiral", "Vortex", "Testament", "Covenant", "Reckoning",
+      "Judgment", "Apotheosis", "Overmind", "Totality", "Axiom", "Rapture", "Abyss", "Quasar", "Nova", "Eclipse",
+      "Phantasm", "Revenant", "Specter", "Mirage", "Echo", "Remnant"];
+    var used = {};
+    list.forEach(function (a) { used[a.name] = 1; });
+    EXTRA_AURAS.forEach(function (e) { used[e[0]] = 1; });
+    var total = BEYOND_RANKS.reduce(function (s, r) { return s + r.count; }, 0);  /* 2000 */
+    var romans = ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII"];
+    var g = 0;
+    BEYOND_RANKS.forEach(function (r, ti) {
+      for (var made = 0; made < r.count; made++) {
+        var apex = g === total - 1;        /* the very last one is the 1-in-1e222 apex */
+        var nm;
+        if (apex) { nm = "The Impossible"; while (used[nm]) nm += " Prime"; }
+        else {
+          var base = PRE[(g * 7 + ti) % PRE.length] + " " + CORE[(g * 13 + ti * 5 + 3) % CORE.length];
+          nm = base; var ri = 0;
+          while (used[nm]) { nm = base + " " + romans[Math.min(ri, romans.length - 1)]; ri++; }
+        }
+        used[nm] = 1;
+        var rarity = apex ? BEYOND_TOP : roundSig(r.low * Math.pow(r.high / r.low, (made + 0.5) / r.count), 3);
+        var power = apex ? 1e18 : Math.round(1500000000 * Math.pow(1e18 / 1500000000, g / (total - 1)));
+        var colors;
+        if (apex) { colors = ["#ffffff", "#05000a", "#ff00e6", "#00f0ff", "#ffd000"]; }
+        else { var pr = mulberry32(95000 + g), hh = ((r.hue + Math.floor(pr() * 44) - 22) % 360 + 360) % 360, h2 = (hh + 150 + Math.floor(pr() * 60)) % 360; colors = ["hsl(" + hh + ", 92%, 63%)", "hsl(" + hh + ", 70%, 6%)", "hsl(" + h2 + ", 92%, 66%)", "hsl(" + ((hh + 30) % 360) + ", 88%, 82%)", "#ffffff"]; }
+        var shinyMult = apex ? 0 : (g % 5 === 4 ? 0 : 2 + (g % 4));
+        EXTRA_AURAS.push([nm, rarity, colors, shinyMult, power]);
+        g++;
+      }
+    });
+  })();
 
   EXTRA_AURAS.forEach(function (e) {
     var a = { name: e[0], rarity: e[1], colors: e[2], special: null, fixed: true };
