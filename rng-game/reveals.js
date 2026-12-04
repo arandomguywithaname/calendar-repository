@@ -722,8 +722,12 @@
     /* The opening "rarity climb": a slot that ratchets up through the tier names and locks on this aura's rank. */
     var TIERS = global.AURAS.TIERS;
     var finalIdx = TIERS.indexOf(global.AURAS.tierOf(env.aura)); if (finalIdx < 0) finalIdx = TIERS.length - 1;
-    var startIdx = Math.max(0, Math.min(4, finalIdx - 1)); /* start around Legendary and climb up */
+    var isOblivion = finalIdx === TIERS.length - 1;   /* the very top rank gets its own over-the-top reveal */
+    var startIdx = isOblivion ? 0 : Math.max(0, Math.min(4, finalIdx - 1)); /* Oblivion climbs from Common; others from ~Legendary */
     var climbState = { idx: -1, tChange: 0 };
+    /* Scattered copies of the shocked text for the Oblivion reveal (deterministic positions across the screen). */
+    var scatter = [];
+    for (var si = 0; si < 20; si++) scatter.push({ x: env.rng(), y: env.rng(), sz: 0.35 + env.rng() * 0.75, rot: (env.rng() - 0.5) * 0.7, delay: env.rng() * 0.55 });
     function poly(ctx, R, sides, rot, prog, close) {
       var pts = [];
       for (var v = 0; v < sides; v++) { var a = -Math.PI / 2 + rot + v * TAU / sides; pts.push([Math.cos(a) * R, Math.sin(a) * R]); }
@@ -759,20 +763,20 @@
 
       var CLIMB_END = 5.8, INTRO = 17.5, CAVE = 1.3, circleStart = INTRO - CAVE;
 
-      /* ===== PHASE 1 — the rarity climb: a slot ratchets up through the tier names, then locks on the rank ===== */
-      if (t < CLIMB_END) {
-        var cStart = 0.4, cRun = 3.6, climbing = t < cStart + cRun;
-        var cProg = ease(clamp01((t - cStart) / cRun));
+      /* The rarity climb (a slot ratcheting up the tier names, then locking), drawn over [base, base+run] at
+         the given fade. The beat-punch-zoom rides the 150 BPM Phonk. */
+      function climbAt(base, run, fade) {
+        var tt = t - base, climbing = tt < run;
+        var cProg = ease(clamp01(tt / run));
         var idx = climbing ? Math.round(startIdx + cProg * (finalIdx - startIdx)) : finalIdx;
         idx = Math.max(0, Math.min(TIERS.length - 1, idx));
         if (idx !== climbState.idx) { climbState.idx = idx; climbState.tChange = t; }
         var tier = TIERS[idx], col = tier.color;
-        var pop = 1 + 0.16 * Math.max(0, 1 - (t - climbState.tChange) / 0.13);        /* a little kick on each tick */
-        var lockT = t - (cStart + cRun), lockB = climbing ? 0 : Math.max(0, 1 - lockT / 0.45);
-        var scale = pop * (1 + 0.34 * lockB);                                          /* a big bounce when it locks */
-        /* Punch-zoom to the Phonk beat (150 BPM): a fast scale-in on each beat that settles back — only a bit. */
-        var zbeat = 60 / 150, bph = (((t - 0.1) % zbeat) + zbeat) % zbeat / zbeat;
-        var zoom = 1 + 0.06 * Math.pow(1 - bph, 2.2);
+        var pop = 1 + 0.16 * Math.max(0, 1 - (t - climbState.tChange) / 0.13);
+        var lockT = tt - run, lockB = climbing ? 0 : Math.max(0, 1 - lockT / 0.45);
+        var scale = pop * (1 + 0.34 * lockB);
+        var zbeat = 60 / 150, bph = (((t - 0.1) % zbeat) + zbeat) % zbeat / zbeat, zoom = 1 + 0.06 * Math.pow(1 - bph, 2.2);
+        ctx.globalAlpha = fade;
         ctx.save(); ctx.translate(cx, cy); ctx.scale(zoom, zoom); ctx.translate(-cx, -cy);
         var cglow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.65);
         cglow.addColorStop(0, withAlpha(col, 0.32)); cglow.addColorStop(0.6, withAlpha(col, 0.08)); cglow.addColorStop(1, "rgba(0,0,0,0)");
@@ -785,7 +789,33 @@
         glow(ctx, col, climbing ? 18 : 36); ctx.fillStyle = col;
         ctx.fillText(tlabel, cx, cy);
         noglow(ctx); ctx.restore();
-        if (!climbing && lockT < 0.35) flash(ctx, w, h, (0.35 - lockT) * 1.3, col);
+        if (!climbing && lockT < 0.35 && fade > 0.95) flash(ctx, w, h, (0.35 - lockT) * 1.3, col);
+        ctx.globalAlpha = 1;
+      }
+      /* Oblivion only: a pure-WHITE screen with BLACK text — "How did you get that?!" scatters across the whole
+         screen, then "The chances." Drawn over [base, base+len]. */
+      function scatterAt(base, len) {
+        var pt = t - base, wA = clamp01(pt / 0.4) * clamp01((len - pt) / 1.2);
+        fill(ctx, w, h, withAlpha("#ffffff", wA));
+        ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#000000";
+        var q = "How did you get that?!";
+        var centerA = clamp01((pt - 0.5) / 0.5) * clamp01((2.4 - pt) / 0.4);
+        if (centerA > 0.01) { ctx.globalAlpha = centerA * wA; fitFont(ctx, q, "italic 800", SERIF, Math.round(h * 0.055), w * 0.9); ctx.fillText(q, cx, cy); }
+        var scP = clamp01((pt - 2.2) / 1.3), scHold = clamp01((len - 0.4 - pt) / 0.8);
+        if (scP > 0 && scHold > 0) scatter.forEach(function (it) {
+          var a = clamp01(scP - it.delay); if (a <= 0) return;
+          var x = lerp(cx, it.x * w, ease(a)), y = lerp(cy, it.y * h, ease(a));
+          ctx.save(); ctx.translate(x, y); ctx.rotate(it.rot); ctx.globalAlpha = a * scHold * wA * 0.9;
+          ctx.font = "italic 700 " + Math.round(h * 0.03 * (0.6 + it.sz)) + "px " + SERIF; ctx.fillText(q, 0, 0); ctx.restore();
+        });
+        var chA = clamp01((pt - 4.2) / 0.5);
+        if (chA > 0.01) { ctx.globalAlpha = chA * wA; fitFont(ctx, "The chances.", "italic 800", SERIF, Math.round(h * 0.085), w * 0.9); ctx.fillText("The chances.", cx, cy); }
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+
+      /* ===== PHASE 1 — Oblivion: the shocked white-screen text; everyone else: the rarity climb ===== */
+      if (t < CLIMB_END) {
+        if (isOblivion) scatterAt(0, CLIMB_END); else climbAt(0.4, 3.6, 1);
         fadeIn(ctx, t, w, h, 0.4);
         return;
       }
@@ -798,7 +828,10 @@
         if (t < holdEnd) return 1;
         return 1 - (t - holdEnd) / (outS - holdEnd);
       }
-      if (t < INTRO) {
+      if (t < INTRO && isOblivion) {
+        /* ===== PHASE 2 (Oblivion) — now the rarity climb, from Common all the way up to Oblivion ===== */
+        climbAt(CLIMB_END + 0.3, INTRO - CLIMB_END - 2.3, clamp01((INTRO - t) / 1.4));
+      } else if (t < INTRO) {
         var washA = clamp01((t - CLIMB_END) / 0.6) * clamp01((INTRO - t) / CAVE);
         var pale = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.9);
         pale.addColorStop(0, withAlpha("#f2ece9", 0.99 * washA)); pale.addColorStop(1, withAlpha("#d6cecb", 0.97 * washA));
