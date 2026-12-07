@@ -1,39 +1,50 @@
-# Gravita Empresarial, S.L. — website
+# Сайт Gravita Empresarial — инструкция
 
-Plain static HTML/CSS in four languages. No scripts, no cookies, no analytics,
-nothing loaded from other servers. Works on any static web server.
+Сайт статический: готовые HTML-файлы, без базы данных, скриптов и cookies.
 
-| Path | Page |
+## Где что лежит
+
+| Файл | Что это |
 |---|---|
-| `index.html` | English |
-| `es/index.html` | Spanish |
-| `ru/index.html` | Russian |
-| `lv/index.html` | Latvian |
-| `aviso-legal.html` | Aviso legal (Spanish; the owner's text goes in unchanged) |
-| `style.css` | All styles, light and dark mode |
-| `favicon.svg`, `robots.txt` | Tab icon; search-engine block for the test phase |
+| `index.html` | Английская версия (главная) |
+| `es/index.html` | Испанская версия |
+| `ru/index.html` | Русская версия |
+| `lv/index.html` | Латышская версия |
+| `aviso-legal.html` | Aviso legal (текст юриста или gestor) |
+| `politica-privacidad.html` | Política de privacidad (текст юриста или gestor) |
+| `style.css` | Оформление: шрифты, цвета, отступы |
+| `favicon.svg` | Значок во вкладке браузера |
+| `robots.txt` | Запрет поисковикам на время теста |
 
-## Family photo
-Save the photo as `images/family.jpg` (landscape, about 1200×900 px or larger),
-then run the build below. The photo appears at the front of every language
-version. Without the file, the orbit drawing is shown instead. Remove location
-data (EXIF/GPS) from the photo before uploading it.
+Блоки на странице идут по порядку и подписаны в коде комментариями
+`<!-- 1. Who are you? -->` … `<!-- 5. How do we contact you? -->`.
 
-## Changing the text
-All text for all four languages is in `scripts/build-gravita.py` (the `TEXT`
-section and `EMAIL`). Edit it there, then from the repository root run:
+## Как поменять текст
 
-    python3 scripts/build-gravita.py
+1. Откройте нужный файл в любом текстовом редакторе (Блокнот, TextEdit, VS Code).
+2. Найдите предложение поиском (Ctrl+F или Cmd+F).
+3. Измените только текст между `>` и `<`. Сами теги `<p>`, `</p>` и т. п. не трогайте.
+4. Сохраните файл в кодировке UTF-8.
+5. Сделайте то же самое в остальных языковых версиях.
+6. Загрузите изменённые файлы на сервер на то же место, заменив старые.
+7. Откройте сайт и обновите страницу (Ctrl+F5 или Cmd+Shift+R).
 
-Do not edit the generated `index.html` files by hand; the next build overwrites them.
+Заполнители в квадратных скобках, например `[to be confirmed]` или `[pendiente]`,
+заменяются настоящим текстом таким же способом.
 
-## Before public launch
-1. Set the final email (`EMAIL`) and registered office (`office_value`) in the build script.
-2. Paste the aviso legal text into `aviso-legal.html`.
-3. Remove the `<meta name="robots" content="noindex, nofollow">` line (build script `head()`) and delete `robots.txt`.
+## Перед запуском
+1. Ценности (блок 2): по итогам семейных интервью, у каждой есть правило «делаем» или «не делаем».
+2. Шесть ответов «что мы ищем» (блок 3) и направления (блок 4): факты от папы.
+3. Почта компании (блок 5): ссылка вида `<a href="mailto:info@…">info@…</a>`, пример есть в комментарии.
+4. Юридические данные в подвале на всех страницах: адрес, NIF, Registro Mercantil.
+5. Тексты Aviso legal и Política de privacidad от юриста, без изменений.
+6. Удалить строку `<meta name="robots" content="noindex, nofollow">` во всех HTML-файлах и удалить `robots.txt`.
+7. Проверить, что сайт открывается по HTTPS (замочек в адресной строке).
 
-## Preview on your computer
-From the repository root: `npm run site:gravita`, then open http://localhost:8080.
+## Чего на сайт не добавлять
+Счётчики, аналитику, виджеты с других сайтов (карты, видео), формы обратной связи,
+шрифты и картинки с чужих серверов, имена и фото детей, личную почту и телефоны,
+суммы и адреса объектов.
 
-## Deploy
-Copy the whole folder (keeping `es/`, `ru/`, `lv/`) into the server's web root.
+## Просмотр на компьютере
+Из корня репозитория: `npm run site:gravita`, затем откройте http://localhost:8080.
