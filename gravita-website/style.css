@@ -214,4 +214,47 @@ h1 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line
 .hero-photo { margin: 0; }
 .hero-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
 
+/* Transitions: pages fade into each other (CSS only, no scripts).
+   Browsers without support simply load the next page as usual. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+.site-footer { view-transition-name: site-footer; }
+::view-transition-old(root) { animation: page-out .22s ease-in both; }
+::view-transition-new(root) { animation: page-in .38s cubic-bezier(.2, .7, .2, 1) both; }
+::view-transition-group(site-header), ::view-transition-group(site-footer) { animation-duration: .3s; }
+@keyframes page-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Entrance on first load: content rises gently into place, one part after another */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes appear { from { opacity: 0; transform: scale(.92); } }
+.hero .eyebrow, .hero h1, .hero .lead, .hero-body,
+.page-head .eyebrow, .page-head h1, .page-head .intro,
+.cards li, .values li, .facts, .areas, .contact {
+  animation: rise .7s cubic-bezier(.2, .7, .2, 1) both;
+}
+.hero h1, .page-head h1 { animation-delay: .08s; }
+.hero .lead, .page-head .intro { animation-delay: .16s; }
+.hero-body { animation-delay: .24s; }
+.cards li:nth-child(1), .values li:nth-child(1) { animation-delay: .3s; }
+.cards li:nth-child(2), .values li:nth-child(2) { animation-delay: .38s; }
+.cards li:nth-child(3), .values li:nth-child(3) { animation-delay: .46s; }
+.cards li:nth-child(4), .values li:nth-child(4) { animation-delay: .54s; }
+.facts, .areas, .contact { animation-delay: .24s; }
+.orbits { animation: appear 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* The orbits turn very slowly around the centre */
+@keyframes turn { to { transform: rotate(360deg); } }
+.orbits .spin { transform-origin: 200px 200px; animation: turn 90s linear infinite; }
+
+/* Small interface transitions */
+.nav a, .langs a, .pager .title, .site-footer a { transition: color .2s, background-color .2s, border-color .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important; transition: none !important;
+  }
+}
+
 @media print { .site-header, .orbits, .pager { display: none; } .hero { background: none; color: #000; } }
