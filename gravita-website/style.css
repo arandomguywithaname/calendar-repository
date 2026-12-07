@@ -256,7 +256,7 @@ h1 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line
 }
 .splash::before {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(200deg, #60a5fa 0%, #3b82f6 45%, #2563eb 100%);
+  background: linear-gradient(200deg, #7d74da 0%, #8262d0 45%, #9d69cd 100%);
   opacity: 0; animation: to-blue 0.497s ease-in-out 0.228s both;
 }
 .splash-inner { position: relative; display: grid; justify-items: center; gap: 16px; }
