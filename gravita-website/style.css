@@ -247,35 +247,35 @@ h1 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line
 @keyframes turn { to { transform: rotate(360deg); } }
 .orbits .spin { transform-origin: 200px 200px; animation: turn 90s linear infinite; }
 
-/* Colibrix intro on the home page: the Colibrix logo (white hummingbird on purple),
+/* Colibrix intro on the home page (all timings 2.413x faster): the Colibrix logo (white hummingbird on purple),
    the purple blends into blue, then the intro fades into the page */
 .splash {
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: none;
   background: linear-gradient(200deg, #b374da 0%, #bd62d0 45%, #cd69c8 100%);
-  animation: splash-out .6s ease 1.9s both;
+  animation: splash-out 0.249s ease 0.787s both;
 }
 .splash::before {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(200deg, #60a5fa 0%, #3b82f6 45%, #2563eb 100%);
-  opacity: 0; animation: to-blue 1.2s ease-in-out .55s both;
+  opacity: 0; animation: to-blue 0.497s ease-in-out 0.228s both;
 }
 .splash-inner { position: relative; display: grid; justify-items: center; gap: 16px; }
-.splash-logo { width: min(170px, 42vw); height: auto; animation: appear .7s cubic-bezier(.2, .7, .2, 1) both, float 2.4s ease-in-out .7s both; }
-.splash-name { font-family: var(--serif); color: #fff; font-size: 1.05rem; letter-spacing: .34em; text-transform: uppercase; animation: rise .7s cubic-bezier(.2, .7, .2, 1) .2s both; }
+.splash-logo { width: min(170px, 42vw); height: auto; animation: appear 0.29s cubic-bezier(.2, .7, .2, 1) both, float 0.995s ease-in-out 0.29s both; }
+.splash-name { font-family: var(--serif); color: #fff; font-size: 1.05rem; letter-spacing: .34em; text-transform: uppercase; animation: rise 0.29s cubic-bezier(.2, .7, .2, 1) 0.083s both; }
 @keyframes to-blue { to { opacity: 1; } }
 @keyframes float { 50% { transform: translateY(-6px); } }
 @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
 .no-splash .splash { display: none; }
 /* While the intro plays, the home page waits and then rises into place */
-html:not(.no-splash) .home .orbits { animation-delay: 2s; }
-html:not(.no-splash) .home .hero .eyebrow { animation-delay: 2.05s; }
-html:not(.no-splash) .home .hero h1 { animation-delay: 2.13s; }
-html:not(.no-splash) .home .hero .lead { animation-delay: 2.21s; }
-html:not(.no-splash) .home .hero-body { animation-delay: 2.29s; }
-html:not(.no-splash) .home .cards li:nth-child(1) { animation-delay: 2.2s; }
-html:not(.no-splash) .home .cards li:nth-child(2) { animation-delay: 2.28s; }
-html:not(.no-splash) .home .cards li:nth-child(3) { animation-delay: 2.36s; }
-html:not(.no-splash) .home .cards li:nth-child(4) { animation-delay: 2.44s; }
+html:not(.no-splash) .home .orbits { animation-delay: 0.829s; }
+html:not(.no-splash) .home .hero .eyebrow { animation-delay: 0.85s; }
+html:not(.no-splash) .home .hero h1 { animation-delay: 0.883s; }
+html:not(.no-splash) .home .hero .lead { animation-delay: 0.916s; }
+html:not(.no-splash) .home .hero-body { animation-delay: 0.949s; }
+html:not(.no-splash) .home .cards li:nth-child(1) { animation-delay: 0.912s; }
+html:not(.no-splash) .home .cards li:nth-child(2) { animation-delay: 0.945s; }
+html:not(.no-splash) .home .cards li:nth-child(3) { animation-delay: 0.978s; }
+html:not(.no-splash) .home .cards li:nth-child(4) { animation-delay: 1.011s; }
 
 /* Small interface transitions */
 .nav a, .langs a, .pager .title, .site-footer a { transition: color .2s, background-color .2s, border-color .2s; }
