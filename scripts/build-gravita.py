@@ -15,7 +15,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent / "gravita-website"
 
 COMPANY = "Gravita Empresarial, S.L."
-EMAIL = "info@gravita.fund"  # TODO: final address from the owner
+EMAIL = "agrivkovs@gmail.com"  # TODO: switch to an address on the company domain when it exists
 YEAR = 2026
 
 # Family photo for the front of the page. When this file exists the build
