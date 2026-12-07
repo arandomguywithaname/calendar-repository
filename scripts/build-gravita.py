@@ -18,6 +18,10 @@ COMPANY = "Gravita Empresarial, S.L."
 EMAIL = "info@gravita.fund"  # TODO: final address from the owner
 YEAR = 2026
 
+# Family photo for the front of the page. When this file exists the build
+# shows it in the hero; otherwise the orbit drawing is shown instead.
+PHOTO = "images/family.jpg"
+
 LANGS = ["en", "es", "ru", "lv"]
 LANG_NAMES = {"en": "English", "es": "Español", "ru": "Русский", "lv": "Latviešu"}
 
@@ -29,6 +33,7 @@ TEXT = {
         "nav_work": "What we do",
         "nav_contact": "Contact",
         "lang_label": "Language",
+        "photo_alt": "The family behind Gravita Empresarial",
         "nav_label": "Main",
         "lead": "A family company that owns and manages the family's businesses.",
         "about_title": "About us",
@@ -59,6 +64,7 @@ TEXT = {
         "nav_work": "Qué hacemos",
         "nav_contact": "Contacto",
         "lang_label": "Idioma",
+        "photo_alt": "La familia de Gravita Empresarial",
         "nav_label": "Principal",
         "lead": "Una empresa familiar que posee y gestiona los negocios de la familia.",
         "about_title": "Quiénes somos",
@@ -89,6 +95,7 @@ TEXT = {
         "nav_work": "Чем мы занимаемся",
         "nav_contact": "Контакты",
         "lang_label": "Язык",
+        "photo_alt": "Семья Gravita Empresarial",
         "nav_label": "Основное меню",
         "lead": "Семейная компания, которая владеет бизнесом семьи и управляет им.",
         "about_title": "О нас",
@@ -119,6 +126,7 @@ TEXT = {
         "nav_work": "Ko mēs darām",
         "nav_contact": "Kontakti",
         "lang_label": "Valoda",
+        "photo_alt": "Gravita Empresarial ģimene",
         "nav_label": "Galvenā izvēlne",
         "lead": "Ģimenes uzņēmums, kam pieder ģimenes uzņēmumi un kas tos pārvalda.",
         "about_title": "Par mums",
@@ -232,6 +240,14 @@ def footer(t, root):
 </footer>'''
 
 
+def hero_media(t, root):
+    """The family photo if it has been added, else the orbit drawing."""
+    if not (SITE / PHOTO).is_file():
+        return ORBITS
+    return (f'<figure class="hero-photo"><img src="{root}{PHOTO}" alt="{escape(t["photo_alt"])}" '
+            f'width="1200" height="900" fetchpriority="high"></figure>')
+
+
 def home_page(lang):
     t = TEXT[lang]
     root = root_of(lang)
@@ -253,7 +269,7 @@ def home_page(lang):
         <h1>Gravita</h1>
         <p class="lead">{escape(t["lead"])}</p>
       </div>
-      {ORBITS}
+      {hero_media(t, root)}
     </div>
   </section>
 

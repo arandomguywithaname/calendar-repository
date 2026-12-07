@@ -13,6 +13,12 @@ nothing loaded from other servers. Works on any static web server.
 | `style.css` | All styles, light and dark mode |
 | `favicon.svg`, `robots.txt` | Tab icon; search-engine block for the test phase |
 
+## Family photo
+Save the photo as `images/family.jpg` (landscape, about 1200×900 px or larger),
+then run the build below. The photo appears at the front of every language
+version. Without the file, the orbit drawing is shown instead. Remove location
+data (EXIF/GPS) from the photo before uploading it.
+
 ## Changing the text
 All text for all four languages is in `scripts/build-gravita.py` (the `TEXT`
 section and `EMAIL`). Edit it there, then from the repository root run:

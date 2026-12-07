@@ -155,3 +155,15 @@ h2 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line
   .site-header, .orbits { display: none; }
   .site-footer { background: none; color: #000; }
 }
+
+/* Family photo in the hero (shown once images/family.jpg exists) */
+.hero-photo { margin: 0; position: relative; }
+.hero-photo img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 10px; background: var(--bg-alt); box-shadow: 0 24px 48px -24px rgb(0 0 0 / .35);
+}
+.hero-photo::after {
+  content: ""; position: absolute; inset: -14px -14px auto auto; width: 72px; height: 72px;
+  border: 1.25px solid var(--accent-soft); border-radius: 50%; pointer-events: none;
+}
+@media (max-width: 760px) { .hero-photo { order: -1; } .hero-photo::after { display: none; } }
