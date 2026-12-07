@@ -247,11 +247,38 @@ h1 { font-family: var(--serif); font-weight: 400; font-size: var(--step-2); line
 @keyframes turn { to { transform: rotate(360deg); } }
 .orbits .spin { transform-origin: 200px 200px; animation: turn 90s linear infinite; }
 
+/* Colibrix intro on the home page: the logo appears, purple blends into blue, then it fades away */
+.splash {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px;
+  background: var(--teal-deep); pointer-events: none;
+  animation: splash-out .6s ease 1.75s both;
+}
+.splash-logo { width: min(150px, 38vw); height: auto; animation: appear .7s cubic-bezier(.2, .7, .2, 1) both; }
+.splash .mix-a { stop-color: #8b3cf6; animation: mix-a 1.3s ease-in-out .35s both; }
+.splash .mix-b { stop-color: #b16cf9; animation: mix-b 1.3s ease-in-out .35s both; }
+.splash-eye { fill: var(--teal-deep); }
+.splash-name { font-family: var(--serif); color: var(--on-deep); font-size: 1.1rem; letter-spacing: .32em; text-transform: uppercase; animation: rise .7s cubic-bezier(.2, .7, .2, 1) .2s both; }
+@keyframes mix-a { to { stop-color: #2563eb; } }
+@keyframes mix-b { to { stop-color: #38bdf8; } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+.no-splash .splash { display: none; }
+/* While the intro plays, the home page waits and then rises into place */
+html:not(.no-splash) .home .orbits { animation-delay: 1.85s; }
+html:not(.no-splash) .home .hero .eyebrow { animation-delay: 1.9s; }
+html:not(.no-splash) .home .hero h1 { animation-delay: 1.98s; }
+html:not(.no-splash) .home .hero .lead { animation-delay: 2.06s; }
+html:not(.no-splash) .home .hero-body { animation-delay: 2.14s; }
+html:not(.no-splash) .home .cards li:nth-child(1) { animation-delay: 2.2s; }
+html:not(.no-splash) .home .cards li:nth-child(2) { animation-delay: 2.28s; }
+html:not(.no-splash) .home .cards li:nth-child(3) { animation-delay: 2.36s; }
+html:not(.no-splash) .home .cards li:nth-child(4) { animation-delay: 2.44s; }
+
 /* Small interface transitions */
 .nav a, .langs a, .pager .title, .site-footer a { transition: color .2s, background-color .2s, border-color .2s; }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
+  .splash { display: none; }
   *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation: none !important; transition: none !important;
   }
