@@ -1,23 +1,33 @@
 # Gravita Empresarial, S.L. — website
 
-Plain HTML/CSS. No build step, no scripts, no cookies, nothing loaded from other servers.
+Plain static HTML/CSS in four languages. No scripts, no cookies, no analytics,
+nothing loaded from other servers. Works on any static web server.
 
-| File | What it is |
+| Path | Page |
 |---|---|
-| `index.html` | Home, About us, What we do, Contact |
-| `aviso-legal.html` | Legal notice — paste the owner's text exactly, do not edit it |
-| `style.css` | All styles |
-| `favicon.svg` | Browser tab icon |
-| `robots.txt` | Blocks search engines during the test phase |
+| `index.html` | English |
+| `es/index.html` | Spanish |
+| `ru/index.html` | Russian |
+| `lv/index.html` | Latvian |
+| `aviso-legal.html` | Aviso legal (Spanish; the owner's text goes in unchanged) |
+| `style.css` | All styles, light and dark mode |
+| `favicon.svg`, `robots.txt` | Tab icon; search-engine block for the test phase |
+
+## Changing the text
+All text for all four languages is in `scripts/build-gravita.py` (the `TEXT`
+section and `EMAIL`). Edit it there, then from the repository root run:
+
+    python3 scripts/build-gravita.py
+
+Do not edit the generated `index.html` files by hand; the next build overwrites them.
 
 ## Before public launch
-1. Replace the email and registered address in `index.html` (Contact).
+1. Set the final email (`EMAIL`) and registered office (`office_value`) in the build script.
 2. Paste the aviso legal text into `aviso-legal.html`.
-3. Remove `<meta name="robots" content="noindex, nofollow">` from both HTML files and delete `robots.txt`.
-
-## Publish
-Upload all files together to any static host (Cloudflare Pages, GitHub Pages, Namecheap). `index.html` must be at the top level.
+3. Remove the `<meta name="robots" content="noindex, nofollow">` line (build script `head()`) and delete `robots.txt`.
 
 ## Preview on your computer
-From the repository root: `npm run site:gravita`, then open http://localhost:8080 (Ctrl+C stops it).
-The family site works the same way: `npm run site:family`. Needs only Node, no `npm install`.
+From the repository root: `npm run site:gravita`, then open http://localhost:8080.
+
+## Deploy
+Copy the whole folder (keeping `es/`, `ru/`, `lv/`) into the server's web root.

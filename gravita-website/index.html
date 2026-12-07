@@ -3,63 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- TEST PHASE: remove the next line only after the S.L. is registered and the legal notice is complete. -->
+<!-- Test phase: remove this line once the company is registered and the aviso legal is complete. -->
 <meta name="robots" content="noindex, nofollow">
 <title>Gravita Empresarial, S.L.</title>
-<meta name="description" content="Gravita Empresarial, S.L. is a family company. It owns and manages the family's companies.">
+<meta name="description" content="Gravita Empresarial, S.L. is a family company that owns and manages the family&#x27;s businesses.">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<header>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="#home" aria-label="Gravita — home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#1f4e5a" stroke-width="2"/><circle cx="16" cy="23" r="4" fill="#1f4e5a"/></svg>
-      <span>GRAVITA</span>
-    </a>
-    <nav aria-label="Main">
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#what-we-do">What we do</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
+    <a class="brand" href="#top"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="23" r="4" fill="currentColor"/></svg><span>GRAVITA</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#about">About us</a>
+      <a href="#work">What we do</a>
+      <a href="#contact">Contact</a>
     </nav>
+    <ul class="langs" aria-label="Language"><li><a href="index.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></li><li><a href="es/index.html" hreflang="es" lang="es" title="Español">ES</a></li><li><a href="ru/index.html" hreflang="ru" lang="ru" title="Русский">RU</a></li><li><a href="lv/index.html" hreflang="lv" lang="lv" title="Latviešu">LV</a></li></ul>
   </div>
 </header>
-
-<main>
-  <section id="home">
-    <div class="wrap">
-      <p class="eyebrow">Gravita Empresarial, S.L.</p>
-      <h1>Gravita</h1>
-      <p class="lead">A family company that owns and manages the family's businesses.</p>
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Gravita Empresarial, S.L.</p>
+        <h1>Gravita</h1>
+        <p class="lead">A family company that owns and manages the family&#x27;s businesses.</p>
+      </div>
+      <svg class="orbits" viewBox="0 0 400 400" aria-hidden="true">
+  <g fill="none" stroke-width="1.25">
+    <ellipse class="o1" cx="200" cy="200" rx="170" ry="62" transform="rotate(-24 200 200)"/>
+    <ellipse class="o2" cx="200" cy="200" rx="120" ry="160" transform="rotate(32 200 200)"/>
+    <circle class="o3" cx="200" cy="200" r="96"/>
+  </g>
+  <circle class="core" cx="200" cy="200" r="30"/>
+  <circle class="moon" cx="355" cy="131" r="7"/>
+  <circle class="moon2" cx="115" cy="336" r="5"/>
+</svg>
     </div>
   </section>
 
-  <section id="about">
-    <div class="wrap">
+  <section class="band" id="about">
+    <div class="wrap split">
       <h2>About us</h2>
-      <p>Gravita Empresarial, S.L. is a family company based in Spain. It holds and manages the companies that belong to our family. We take a long-term view and prefer steady, careful growth. We keep our structure simple and our commitments clear.</p>
+      <div class="prose">
+        <p>Gravita Empresarial, S.L. is a family company based in Spain. It holds and manages the companies that belong to our family.</p>
+        <p>We take a long-term view and prefer steady, careful growth. We keep our structure simple and our commitments clear.</p>
+      </div>
     </div>
   </section>
 
-  <section id="what-we-do">
+  <section class="band alt" id="work">
     <div class="wrap">
       <h2>What we do</h2>
-      <ul class="items">
+      <ul class="work">
         <li>
-          <span class="num">01</span>
-          <h3>We own and manage the family's companies</h3>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M10 21v-5h4v5"/><path d="M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/></svg>
+          <h3>We own and manage the family&#x27;s companies</h3>
           <p>We look after the companies that belong to our family.</p>
         </li>
         <li>
-          <span class="num">02</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 15c0-3-2.5-5-7-5 0 3 2.5 5 7 5z"/></svg>
           <h3>We develop new projects</h3>
           <p>We start and build new projects of our own.</p>
         </li>
         <li>
-          <span class="num">03</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/><path d="M15 7h5v5"/></svg>
           <h3>We help companies grow</h3>
           <p>We support our companies as they develop.</p>
         </li>
@@ -67,26 +78,27 @@
     </div>
   </section>
 
-  <section id="contact">
-    <div class="wrap">
-      <h2>Contact</h2>
-      <!-- Dad gives the final email and registered address. Replace both values below. -->
+  <section class="band" id="contact">
+    <div class="wrap split">
+      <div>
+        <h2>Contact</h2>
+        <p class="muted">For any questions, write to us by email.</p>
+      </div>
       <dl class="contact">
-        <dt>Email</dt>
-        <dd><a href="mailto:info@gravita.fund">info@gravita.fund</a></dd>
-        <dt>Registered address</dt>
-        <dd>[Registered office address — from Dad]</dd>
+        <div><dt>Email</dt><dd><a href="mailto:info@gravita.fund">info@gravita.fund</a></dd></div>
+        <div><dt>Registered office</dt><dd>[Registered office address: to be provided]</dd></div>
       </dl>
     </div>
   </section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span>© 2026 Gravita Empresarial, S.L.</span>
-    <a href="aviso-legal.html">Aviso legal / Legal notice</a>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="23" r="4" fill="currentColor"/></svg><span>Gravita Empresarial, S.L.</span></div>
+    <p class="footer-meta">© 2026 Gravita Empresarial, S.L. All rights reserved.<br>
+      <a href="aviso-legal.html">Aviso legal (legal notice)</a></p>
+    <p class="footer-legal">All content on this website, including text, design, graphics and code, is protected by copyright. It may not be copied, reproduced, distributed or published, in whole or in part, on any platform, service or device, without the prior written permission of Gravita Empresarial, S.L.</p>
+    <p class="footer-legal">Website created on 7 December 2026.</p>
   </div>
 </footer>
-
 </body>
 </html>
