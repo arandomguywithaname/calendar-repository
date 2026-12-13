@@ -19,8 +19,8 @@
 
 | Файл | Что это |
 |---|---|
-| `aviso-legal.html` | Aviso legal (текст юриста или gestor) |
-| `politica-privacidad.html` | Política de privacidad (текст юриста или gestor) |
+| `aviso-legal.html` | Aviso legal (типовой текст, данные компании — `[pendiente]`) |
+| `politica-privacidad.html` | Política de privacidad (типовой текст, данные компании — `[pendiente]`) |
 | `style.css` | Оформление: шрифты, цвета, отступы |
 | `fonts/` | Шрифты Inter и Source Serif 4 (лицензия SIL OFL, файлы лицензий рядом) |
 | `favicon.svg` | Значок во вкладке браузера |
@@ -58,7 +58,7 @@
 2. Шесть ответов «что мы ищем» (блок 3) и направления (блок 4): факты от папы.
 3. Почта компании (блок 5): ссылка вида `<a href="mailto:info@…">info@…</a>`, пример есть в комментарии.
 4. Юридические данные в подвале на всех 17 страницах: адрес, NIF, Registro Mercantil.
-5. Тексты Aviso legal и Política de privacidad от юриста, без изменений.
+5. В Aviso legal и Política de privacidad (типовые тексты) заменить все `[pendiente]` данными компании.
 6. Удалить строку `<meta name="robots" content="noindex, nofollow">` во всех HTML-файлах и удалить `robots.txt`.
 7. Проверить, что сайт открывается по HTTPS (замочек в адресной строке).
 

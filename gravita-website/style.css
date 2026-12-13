@@ -289,3 +289,9 @@ html:not(.no-splash) .home .cards li:nth-child(4) { animation-delay: 1.011s; }
 }
 
 @media print { .site-header, .orbits, .pager { display: none; } .hero { background: none; color: #000; } }
+
+/* Legal pages: readable long text */
+.legal-text { display: grid; gap: 14px; max-width: 46em; }
+.legal-text h2 { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; margin-top: 18px; }
+.legal-text ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.legal-text p, .legal-text li { color: var(--ink); }
