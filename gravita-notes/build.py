@@ -9,6 +9,7 @@ from legal_texts import AVISO, PRIVACIDAD
 
 SITE = Path(__file__).resolve().parent.parent / "gravita-website"
 COMPANY = "Gravita Empresarial, S.L."
+EMAIL = "artjoms.grivkovs@gravitafun.com"
 LANGS = ["en", "es", "ca"]
 LANG_NAMES = {"en": "English", "es": "Español", "ca": "Català"}
 # Page order: file name, key. The same file names are used in every language.
@@ -380,9 +381,8 @@ def contact(lang):
     body = page_head(t, "contact", "5. How do we contact you? Company email only (no personal email, no form).") + f'''
   <section class="content">
     <div class="wrap">
-      <!-- When the company address exists: <a href="mailto:info@example.com">info@example.com</a> -->
       <dl class="contact">
-        <div><dt>{e(t["email_label"])}</dt><dd>{e(t["email_value"])}</dd></div>
+        <div><dt>{e(t["email_label"])}</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
         <div><dt>{e(t["f_office"])}</dt><dd>{e(t["tbc"])}</dd></div>
       </dl>
     </div>
