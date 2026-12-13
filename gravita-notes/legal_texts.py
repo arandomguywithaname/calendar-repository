@@ -3,7 +3,7 @@
 AVISO = [
  ("h", "1. Datos identificativos"),
  ("p", "En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se facilitan los siguientes datos del titular de este sitio web:"),
- ("ul", ["Titular: Gravita Empresarial, S.L.", "NIF: [pendiente]", "Domicilio social: [pendiente]", "Correo electrónico: artjoms.grivkovs@gravitafun.com",
+ ("ul", ["Titular: Gravita Empresarial, S.L.", "Sitio web: https://gravita.fund", "NIF: [pendiente]", "Domicilio social: [pendiente]", "Correo electrónico: artjoms.grivkovs@gravita.fund",
          "Datos registrales: inscrita en el Registro Mercantil de [pendiente], tomo [pendiente], folio [pendiente], hoja [pendiente]."]),
  ("h", "2. Objeto del sitio web"),
  ("p", "Este sitio web tiene carácter exclusivamente informativo sobre la sociedad y su actividad. No ofrece productos ni servicios ni permite la contratación en línea."),
@@ -22,7 +22,7 @@ AVISO = [
 ]
 PRIVACIDAD = [
  ("h", "1. Responsable del tratamiento"),
- ("ul", ["Gravita Empresarial, S.L.", "NIF: [pendiente]", "Domicilio social: [pendiente]", "Correo electrónico: artjoms.grivkovs@gravitafun.com"]),
+ ("ul", ["Gravita Empresarial, S.L.", "NIF: [pendiente]", "Domicilio social: [pendiente]", "Correo electrónico: artjoms.grivkovs@gravita.fund"]),
  ("h", "2. Qué datos tratamos"),
  ("p", "Este sitio web no tiene formularios ni utiliza cookies o herramientas de análisis. Solo tratamos los datos que usted nos envíe voluntariamente por correo electrónico: su nombre, su dirección de correo y la información que incluya en el mensaje."),
  ("p", "El proveedor de alojamiento del sitio puede registrar datos técnicos de acceso, como la dirección IP, con fines de seguridad y durante el tiempo necesario para ello."),

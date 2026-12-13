@@ -9,7 +9,8 @@ from legal_texts import AVISO, PRIVACIDAD
 
 SITE = Path(__file__).resolve().parent.parent / "gravita-website"
 COMPANY = "Gravita Empresarial, S.L."
-EMAIL = "artjoms.grivkovs@gravitafun.com"
+EMAIL = "artjoms.grivkovs@gravita.fund"
+DOMAIN = "gravita.fund"
 LANGS = ["en", "es", "ca"]
 LANG_NAMES = {"en": "English", "es": "Español", "ca": "Català"}
 # Page order: file name, key. The same file names are used in every language.
