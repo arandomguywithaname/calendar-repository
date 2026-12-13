@@ -42,7 +42,7 @@ T = {
   email_label="Email", email_value="[Company email: to be provided]",
   f_office="Registered office", f_nif="Tax ID (NIF)", f_reg="Commercial Registry",
   rights="All rights reserved. No part of this website may be copied without our written permission.",
-  created="Website created on 7 December 2026.",
+  updated="Last updated: 13 December 2026",
   aviso="Aviso legal (legal notice)", privacy="Política de privacidad (privacy policy)",
  ),
  "es": dict(
@@ -70,7 +70,7 @@ T = {
   email_label="Correo electrónico", email_value="[Correo de la empresa: pendiente]",
   f_office="Domicilio social", f_nif="NIF", f_reg="Registro Mercantil",
   rights="Todos los derechos reservados. Prohibida la reproducción total o parcial de este sitio web sin autorización escrita.",
-  created="Sitio web creado el 7 de diciembre de 2026.",
+  updated="Última actualización: 13 de diciembre de 2026",
   aviso="Aviso legal", privacy="Política de privacidad",
  ),
  "ca": dict(
@@ -98,7 +98,7 @@ T = {
   email_label="Correu electrònic", email_value="[Correu de l'empresa: pendent]",
   f_office="Domicili social", f_nif="NIF", f_reg="Registre Mercantil",
   rights="Tots els drets reservats. Queda prohibida la reproducció total o parcial d'aquest lloc web sense autorització escrita.",
-  created="Lloc web creat el 7 de desembre de 2026.",
+  updated="Darrera actualització: 13 de desembre de 2026",
   aviso="Aviso legal (avís legal)", privacy="Política de privacidad (política de privadesa)",
  ),
  "ru": dict(
@@ -251,8 +251,8 @@ def footer(t, root):
       <div><dt>{e(t["f_reg"])}</dt><dd>{e(t["tbc"])}</dd></div>
     </dl>
     <div class="footer-bottom">
-    <p class="footer-legal">© 2026 {COMPANY} {e(t["rights"])}</p>
-    <p class="footer-legal">{e(t["created"])}</p>
+    <p class="footer-legal">© 2026 {COMPANY}</p>
+    <p class="footer-legal">{e(t["updated"])}</p>
     </div>
   </div>
 </footer>'''
