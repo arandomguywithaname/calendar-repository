@@ -35,8 +35,8 @@ T = {
               contact="For questions and proposals, write to us by email."),
   value_name="[Value {n}]", value_rule="[We do … / We don't …]",
   value1=("Rising companies", "We value companies that are on the rise, and we invest in them."),
-  value2=("Facts, not promises", "We say only what can be checked."),
-  value3=("Simplicity", "We keep our structure simple and our decisions clear."),
+  value2=("Lasting benefit", "We put money into what helps people for years, not just us."),
+  value3=("Do no harm", "We never earn from other people's suffering, even if it pays."),
   look=["What we invest in", "Where", "How much", "For how long", "Our role", "What we never invest in"],
   tbc="[to be confirmed]", track_item="[Area {n}]",
   email_label="Email", email_value="[Company email: to be provided]",
@@ -63,8 +63,8 @@ T = {
               contact="Para consultas y propuestas, escríbanos por correo electrónico."),
   value_name="[Valor {n}]", value_rule="[Hacemos … / No hacemos …]",
   value1=("Empresas en crecimiento", "Valoramos las empresas que están en auge e invertimos en ellas."),
-  value2=("Hechos, no promesas", "Decimos solo lo que se puede comprobar."),
-  value3=("Sencillez", "Mantenemos una estructura sencilla y decisiones claras."),
+  value2=("Beneficio duradero", "Invertimos en lo que ayuda a las personas durante años, no solo a nosotros."),
+  value3=("No hacer daño", "Nunca ganamos dinero con el sufrimiento de otros, aunque sea rentable."),
   look=["En qué invertimos", "Dónde", "Cuánto", "Durante cuánto tiempo", "Nuestro papel", "En qué no invertimos nunca"],
   tbc="[pendiente]", track_item="[Sector {n}]",
   email_label="Correo electrónico", email_value="[Correo de la empresa: pendiente]",
@@ -91,8 +91,8 @@ T = {
               contact="Per a consultes i propostes, escriviu-nos per correu electrònic."),
   value_name="[Valor {n}]", value_rule="[Fem … / No fem …]",
   value1=("Empreses en creixement", "Valorem les empreses que estan en auge i hi invertim."),
-  value2=("Fets, no promeses", "Només diem el que es pot comprovar."),
-  value3=("Senzillesa", "Mantenim una estructura senzilla i decisions clares."),
+  value2=("Benefici durador", "Invertim en allò que ajuda les persones durant anys, no només a nosaltres."),
+  value3=("No fer mal", "Mai no guanyem diners amb el patiment dels altres, encara que sigui rendible."),
   look=["En què invertim", "On", "Quant", "Durant quant de temps", "El nostre paper", "En què no invertim mai"],
   tbc="[pendent]", track_item="[Sector {n}]",
   email_label="Correu electrònic", email_value="[Correu de l'empresa: pendent]",
@@ -274,7 +274,6 @@ def page_head(t, key, comment):
     return f'''  <!-- {comment} -->
   <section class="page-head">
     <div class="wrap">
-      <p class="eyebrow">Gravita Empresarial</p>
       <h1>{e(t["titles"][key])}</h1>
       <p class="intro">{e(t["intros"][key])}</p>
     </div>
@@ -329,7 +328,7 @@ def home(lang):
 
 def values(lang):
     t = T[lang]
-    # Value 1 from Tim; values 2-3 drafted from the owner's brief (to be confirmed by the family)
+    # Value 1 from Tim; values 2-3 from the owner's interview answers (13 December 2026)
     vals = [t["value1"], t["value2"], t["value3"]]
     items = "\n".join(f'''        <li>
           <h2>{e(name)}</h2>
