@@ -18,6 +18,22 @@
 По заданию стоит задать те же вопросы маме; если появится новая ценность, её можно
 добавить, но английская версия уже около 290 слов из 300.
 
+## 1б. «Что мы ищем» и «Track record» (13 декабря 2026)
+
+Ответы на шесть вопросов выведены из того, что уже известно, без цифр и выдуманных фактов.
+Папе стоит проверить и при желании заменить точными данными:
+
+| Вопрос | Ответ на сайте | Откуда |
+|---|---|---|
+| What we invest in | Growing companies and projects of lasting benefit to people | Ценности 1 и 2 |
+| Where | Mainly Spain | Компания испанская; точнее — у папы |
+| How much | Depends on the project | Сумм нет; лучше дать вилку, как у Ferd |
+| For how long | Long term, with no fixed exit date | Ответ папы про долгосрочный эффект |
+| Our role | Long-term partner to the founders | Вывод; уточнить у папы |
+| What we never invest in | Anything that makes people suffer | Ответ папы, ценность «Do no harm» |
+
+Track record: Colibrix — компания семьи (по словам Тимофея, 13.12.2026). Другие компании добавить, когда папа назовёт.
+
 ## 2. Юридические тексты
 
 Aviso legal и Política de privacidad написаны по типовой структуре

@@ -26,7 +26,7 @@ T = {
   explore="On this site",
   cards=dict(values="What matters to us and the rules that follow from it.",
              criteria="What we invest in, where, how much and for how long.",
-             track="Areas the family has already invested in.",
+             track="Companies the family owns and has invested in.",
              contact="Company email and legal details."),
   titles=dict(values="What we believe", criteria="What we look for", track="What we have done", contact="Contact"),
   intros=dict(values="Each value comes with a rule we follow.",
@@ -39,6 +39,8 @@ T = {
   value3=("Do no harm", "We never earn from other people's suffering, even if it pays."),
   look=["What we invest in", "Where", "How much", "For how long", "Our role", "What we never invest in"],
   tbc="[to be confirmed]", track_item="[Area {n}]",
+  look_answers=['Growing companies and projects of lasting benefit to people', 'Mainly Spain', 'Depends on the project', 'Long term, with no fixed exit date', 'Long-term partner to the founders', 'Anything that makes people suffer'],
+  track_intro='Companies the family owns and has invested in.',
   email_label="Email", email_value="[Company email: to be provided]",
   f_office="Registered office", f_nif="Tax ID (NIF)", f_reg="Commercial Registry",
   rights="All rights reserved. No part of this website may be copied without our written permission.",
@@ -54,7 +56,7 @@ T = {
   explore="En este sitio",
   cards=dict(values="Lo que nos importa y las reglas que se derivan de ello.",
              criteria="En qué invertimos, dónde, cuánto y durante cuánto tiempo.",
-             track="Sectores en los que la familia ya ha invertido.",
+             track="Empresas que la familia posee y en las que ha invertido.",
              contact="Correo de la empresa y datos legales."),
   titles=dict(values="En qué creemos", criteria="Qué buscamos", track="Qué hemos hecho", contact="Contacto"),
   intros=dict(values="Cada valor va acompañado de una regla que seguimos.",
@@ -67,6 +69,8 @@ T = {
   value3=("No hacer daño", "Nunca ganamos dinero con el sufrimiento de otros, aunque sea rentable."),
   look=["En qué invertimos", "Dónde", "Cuánto", "Durante cuánto tiempo", "Nuestro papel", "En qué no invertimos nunca"],
   tbc="[pendiente]", track_item="[Sector {n}]",
+  look_answers=['Empresas en crecimiento y proyectos de beneficio duradero para las personas', 'Principalmente España', 'Depende del proyecto', 'A largo plazo, sin fecha fija de salida', 'Socio a largo plazo de los fundadores', 'Nada que haga sufrir a las personas'],
+  track_intro='Empresas que la familia posee y en las que ha invertido.',
   email_label="Correo electrónico", email_value="[Correo de la empresa: pendiente]",
   f_office="Domicilio social", f_nif="NIF", f_reg="Registro Mercantil",
   rights="Todos los derechos reservados. Prohibida la reproducción total o parcial de este sitio web sin autorización escrita.",
@@ -82,7 +86,7 @@ T = {
   explore="En aquest lloc web",
   cards=dict(values="Allò que ens importa i les regles que se'n deriven.",
              criteria="En què invertim, on, quant i durant quant de temps.",
-             track="Sectors en què la família ja ha invertit.",
+             track="Empreses que la família posseeix i en què ha invertit.",
              contact="Correu de l'empresa i dades legals."),
   titles=dict(values="En què creiem", criteria="Què busquem", track="Què hem fet", contact="Contacte"),
   intros=dict(values="Cada valor va acompanyat d'una regla que seguim.",
@@ -95,6 +99,8 @@ T = {
   value3=("No fer mal", "Mai no guanyem diners amb el patiment dels altres, encara que sigui rendible."),
   look=["En què invertim", "On", "Quant", "Durant quant de temps", "El nostre paper", "En què no invertim mai"],
   tbc="[pendent]", track_item="[Sector {n}]",
+  look_answers=['Empreses en creixement i projectes de benefici durador per a les persones', 'Principalment Espanya', 'Depèn del projecte', 'A llarg termini, sense data fixa de sortida', 'Soci a llarg termini dels fundadors', 'Res que faci patir les persones'],
+  track_intro='Empreses que la família posseeix i en què ha invertit.',
   email_label="Correu electrònic", email_value="[Correu de l'empresa: pendent]",
   f_office="Domicili social", f_nif="NIF", f_reg="Registre Mercantil",
   rights="Tots els drets reservats. Queda prohibida la reproducció total o parcial d'aquest lloc web sense autorització escrita.",
@@ -372,7 +378,7 @@ def values(lang):
 
 def criteria(lang):
     t = T[lang]
-    items = "\n".join(f'        <div><dt>{e(label)}</dt><dd>{e(t["tbc"])}</dd></div>' for label in t["look"])
+    items = "\n".join(f'        <div><dt>{e(label)}</dt><dd>{e(ans)}</dd></div>' for label, ans in zip(t["look"], t["look_answers"]))
     body = page_head(t, "criteria", "3. What are you looking for? Six short answers; facts come from the owner.") + f'''
   <section class="content">
     <div class="wrap">
@@ -387,7 +393,9 @@ def criteria(lang):
 
 def track(lang):
     t = T[lang]
-    items = "\n".join(f'        <li>{e(t["track_item"].format(n=n))}</li>' for n in (1, 2, 3))
+    # The family's companies. Add more <li> items as the owner names them (areas only, no amounts or addresses).
+    items = '        <li><a href="https://colibrix.one">Colibrix</a></li>'
+    t = dict(t, intros=dict(t["intros"], track=t["track_intro"]))
     body = page_head(t, "track", '4. What have you done? Areas only (e.g. "residential real estate in Spain"), no company names unless the owner allows it. No amounts or addresses.') + f'''
   <section class="content">
     <div class="wrap">
