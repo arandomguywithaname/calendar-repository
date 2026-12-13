@@ -216,6 +216,7 @@ def head(lang, title, desc, root, extra=""):
 <meta name="description" content="{escape(desc)}">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
 <link rel="preload" href="{root}fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}style.css">{extra}
 </head>'''
@@ -239,16 +240,20 @@ def header(lang, t, root, page, legal=False):
 def footer(t, root):
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
+    <div class="footer-main">
     <div class="footer-brand">{MARK}<span>{COMPANY}</span></div>
+    <p class="footer-links"><a href="{root}aviso-legal.html">{e(t["aviso"])}</a> <a href="{root}politica-privacidad.html">{e(t["privacy"])}</a></p>
+    </div>
     <!-- Legal details: replace each [ ... ] with the real data before launch (on every page). -->
     <dl class="legal-data">
       <div><dt>{e(t["f_office"])}</dt><dd>{e(t["tbc"])}</dd></div>
       <div><dt>{e(t["f_nif"])}</dt><dd>{e(t["tbc"])}</dd></div>
       <div><dt>{e(t["f_reg"])}</dt><dd>{e(t["tbc"])}</dd></div>
     </dl>
-    <p class="footer-links"><a href="{root}aviso-legal.html">{e(t["aviso"])}</a> <a href="{root}politica-privacidad.html">{e(t["privacy"])}</a></p>
+    <div class="footer-bottom">
     <p class="footer-legal">© 2026 {COMPANY} {e(t["rights"])}</p>
     <p class="footer-legal">{e(t["created"])}</p>
+    </div>
   </div>
 </footer>'''
 
@@ -273,9 +278,24 @@ def page(lang, fname, title, body, body_class=""):
 '''
 
 
+# Line icons for the home cards (24px grid, stroke only).
+CARD_ICONS = dict(
+    values='<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    criteria='<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    track='<path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/><path d="M15 7h5v5"/>',
+    contact='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+)
+
+
 def page_head(t, key, comment):
     return f'''  <!-- {comment} -->
   <section class="page-head">
+    <svg class="head-orbits" viewBox="0 0 400 400" aria-hidden="true">
+      <ellipse cx="200" cy="200" rx="180" ry="70" transform="rotate(-24 200 200)"/>
+      <ellipse cx="200" cy="200" rx="125" ry="170" transform="rotate(32 200 200)"/>
+      <circle cx="200" cy="200" r="100"/>
+      <circle class="head-core" cx="200" cy="200" r="22"/>
+    </svg>
     <div class="wrap">
       <h1>{e(t["titles"][key])}</h1>
       <p class="intro">{e(t["intros"][key])}</p>
@@ -301,6 +321,7 @@ def pager(lang, t, key):
 def home(lang):
     t = T[lang]
     cards = "\n".join(f'''        <li><a href="{fname}">
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">{CARD_ICONS[key]}</svg>
           <h3>{e(t["nav"][key])}</h3>
           <p>{e(t["cards"][key])}</p>
           <span class="arrow" aria-hidden="true">→</span>
@@ -385,7 +406,7 @@ def contact(lang):
   <section class="content">
     <div class="wrap">
       <dl class="contact">
-        <div><dt>{e(t["email_label"])}</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
+        <div><dt>{e(t["email_label"])}</dt><dd><a class="email" href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
         <div><dt>{e(t["f_office"])}</dt><dd>{e(t["tbc"])}</dd></div>
       </dl>
     </div>
