@@ -26,7 +26,7 @@
 | Вопрос | Ответ на сайте | Откуда |
 |---|---|---|
 | What we invest in | Growing companies and projects of lasting benefit to people | Ценности 1 и 2 |
-| Where | Mainly Spain | Компания испанская; точнее — у папы |
+| Where | All over the world | Решение Тимофея (16.12.2026) |
 | How much | Depends on the project | Сумм нет; лучше дать вилку, как у Ferd |
 | For how long | Long term, with no fixed exit date | Ответ папы про долгосрочный эффект |
 | Our role | Long-term partner to the founders | Вывод; уточнить у папы |
