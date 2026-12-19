@@ -10,7 +10,7 @@
 
 | Ценность на сайте | Правило | Откуда |
 |---|---|---|
-| Rising companies | We value companies that are on the rise, and we invest in them. | Тимофей |
+| Rising companies | We invest in companies that are on the rise. | Тимофей (сокращено 19.12.2026) |
 | Lasting benefit | We put money into what helps people for years, not just us. | Папа: «Не жалко ни на что, что приносит долгосрочную пользу… не столько нам, сколько человечеству в целом»; «заинтересованы в долгосрочном эффекте» |
 | Do no harm | We never earn from other people's suffering, even if it pays. | Папа: «Мы никогда не будем зарабатывать на том, что заставляет страдать других людей, даже если это выгодно» |
 
