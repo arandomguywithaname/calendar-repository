@@ -15,6 +15,7 @@
 | Do no harm | We never earn from other people's suffering, even if it pays. | Папа: «Мы никогда не будем зарабатывать на том, что заставляет страдать других людей, даже если это выгодно» |
 
 Мои прежние черновики («Facts, not promises», «Simplicity») заменены настоящими ответами.
+Ценности 4–5 (Honesty, Patience) выбрал Тимофей из моих примеров (19.12.2026).
 По заданию стоит задать те же вопросы маме; если появится новая ценность, её можно
 добавить, но английская версия уже около 290 слов из 300.
 
@@ -27,7 +28,7 @@
 |---|---|---|
 | What we invest in | Growing companies and projects of lasting benefit to people | Ценности 1 и 2 |
 | Where | All over the world | Решение Тимофея (16.12.2026) |
-| How much | Depends on the project | Сумм нет; лучше дать вилку, как у Ferd |
+| How much | €50,000 – €500,000 | Решение Тимофея (19.12.2026) |
 | For how long | Long term, with no fixed exit date | Ответ папы про долгосрочный эффект |
 | Our role | Long-term partner to the founders | Вывод; уточнить у папы |
 | What we never invest in | Anything that makes people suffer | Ответ папы, ценность «Do no harm» |
