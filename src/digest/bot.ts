@@ -247,8 +247,36 @@ type Stage =
  * connected, lives in the store.
  */
 const stages = new Map<string, Stage>();
-/** One operation per person at a time; /digest can take a while. */
-const busy = new Set<string>();
+/**
+ * One operation per person at a time; /digest can take a while.
+ *
+ * Time-bounded on purpose. The value is when the lock was taken, and a lock
+ * older than BUSY_TTL_MS is treated as stale: a run that hung — a model call or
+ * a Telegram fetch that never returned or rejected — would otherwise leave its
+ * `finally` unreached and wedge the account forever, bouncing every later
+ * command (even /connect and /reset) off "Still working on the last one". With
+ * the TTL the next command, or the sweep, steps over the dead lock and proceeds.
+ * The window is far longer than any real operation, so it only ever releases a
+ * genuinely stuck one.
+ */
+const busy = new Map<string, number>();
+const BUSY_TTL_MS = 10 * 60 * 1000;
+
+function isBusy(userId: string): boolean {
+  const since = busy.get(userId);
+  if (since === undefined) return false;
+  if (Date.now() - since > BUSY_TTL_MS) {
+    unlock(userId); // the operation that took this lock never released it
+    return false;
+  }
+  return true;
+}
+function lock(userId: string): void {
+  busy.set(userId, Date.now());
+}
+function unlock(userId: string): void {
+  busy.delete(userId);
+}
 
 function stageOf(userId: string): Stage {
   return stages.get(userId) || { name: "idle" };
@@ -1020,18 +1048,18 @@ async function watchQrScan(
   if (await gateNewAccount(userId, chatId)) return;
 
   // The digest can run for a while; take the same lock a command would.
-  if (busy.has(userId)) {
+  if (isBusy(userId)) {
     await send(chatId, `Signed in as ${escapeHtml(login.name)}. Send /digest when you're ready.`).catch(() => {});
     return;
   }
-  busy.add(userId);
+  lock(userId);
   try {
     await send(chatId, `Signed in as ${escapeHtml(login.name)}. Starting on your unread backlog, oldest first — this takes a minute.`);
     await onDigest(userId, chatId, []);
   } catch (err: any) {
     await send(chatId, `Something broke: ${escapeHtml(err?.message || String(err))}`).catch(() => {});
   } finally {
-    busy.delete(userId);
+    unlock(userId);
   }
 }
 
@@ -1517,12 +1545,12 @@ async function handleCallback(query: any): Promise<void> {
     return;
   }
 
-  if (busy.has(userId)) {
+  if (isBusy(userId)) {
     await answer("Still working on something else — try again in a moment.");
     return;
   }
 
-  busy.add(userId);
+  lock(userId);
   try {
     const result = await onReadPress(userId, chatId, messageId, from);
     await answer();
@@ -1540,7 +1568,7 @@ async function handleCallback(query: any): Promise<void> {
       await send(chatId, `Couldn't mark those read: ${escapeHtml(message)}`).catch(() => {});
     }
   } finally {
-    busy.delete(userId);
+    unlock(userId);
   }
 }
 
@@ -1887,19 +1915,19 @@ export async function handleUpdate(update: any): Promise<void> {
 
   if (!text) return;
 
-  if (busy.has(userId)) {
+  if (isBusy(userId)) {
     await send(chatId, "Still working on the last one — one moment.").catch(() => {});
     return;
   }
 
-  busy.add(userId);
+  lock(userId);
   try {
     await handleText(userId, chatId, text, message.message_id);
   } catch (err: any) {
     console.error(`update failed for ${userId}:`, err);
     await send(chatId, `Something broke: ${escapeHtml(err?.message || String(err))}`).catch(() => {});
   } finally {
-    busy.delete(userId);
+    unlock(userId);
   }
 }
 
@@ -1921,18 +1949,18 @@ export async function handleUpdate(update: any): Promise<void> {
 export async function sweepQueue(): Promise<void> {
   const accounts = await listAccounts();
   for (const { userId } of accounts) {
-    if (busy.has(userId)) continue;
+    if (isBusy(userId)) continue;
     // A suspended account costs nothing: no collection, no model calls.
     if (await isSuspended(userId)) continue;
     if (await openDigest(userId)) continue;
 
-    busy.add(userId);
+    lock(userId);
     try {
       await deliverNextStep(userId, userId, true);
     } catch (err: any) {
       console.warn(`queue step failed for ${userId}: ${err?.message || err}`);
     } finally {
-      busy.delete(userId);
+      unlock(userId);
     }
   }
 }
